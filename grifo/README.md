@@ -1,8 +1,24 @@
 # Grifo 95
 
-Web app personal: grifo más barato de Gasohol Premium 95 cerca de tu ubicación.
+Web app personal: grifo más barato de Gasohol Premium 95 cerca de tu ubicación, y comparación de precios por marca.
 
 - Precio: Facilito (Osinergmin) en vivo, contrastado con SCOP/PRICE (registro oficial, se sincroniza cada 3 h).
-- Marca Repsol: red publicada en repsol.pe (incluye afiliadas).
 - Semáforo: robos denunciados SIDPOL (PNP, datos abiertos), últimos 12 meses publicados, por distrito.
-- Backend: Supabase Edge Function `grifos` (proyecto `grifo-barato`).
+- Backend: Supabase Edge Function `grifos` (proyecto `grifo-barato`), parámetros `lat`, `lon`, `r` y opcional `zona=distrito`.
+
+## Marca y gestión (red propia / terceros)
+
+Tabla `estacion_marca`, recalculada a diario por `clasificar()` (tras `sync-facilito`).
+
+Marca, en orden de prioridad:
+1. Razón social del titular en SCOP: `REPSOL COMERCIAL…` → Repsol; `…COESTI…` → Primax; `PERUANA DE ESTACIONES DE SERVICIO…` → Pecsa; `PETROLEOS DEL PERU…` → Petroperú; `ENERGIGAS…` → Energigas.
+2. Red oficial publicada en repsol.pe (emparejamiento 1 a 1, < ~150 m) → Repsol.
+3. Nombre de marca dentro de la razón social (p. ej. «BENICORP PRIMAX», «E.S EL OVALO REPSOL»).
+4. OpenStreetMap (`brand`/`name`, 1 a 1, < ~90 m). Un «Repsol» que solo está en OSM y no en repsol.pe queda sin marca.
+
+Gestión:
+- Propia: la razón social es la del titular de la red (regla 1).
+- Terceros/abanderada: marca Repsol, Primax, Pecsa o Petroperú con otra razón social.
+- Sin clasificar: sin marca identificada, o marcas sin titular conocido (AVA, Gazel, Petroamérica, Gran Prix).
+
+Descuento Repsol + LATAM Pass (S/ 3.00/gal) y millas: solo Repsol propia.

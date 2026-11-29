@@ -12,16 +12,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
 /* Grifo 95 — fondo oscuro, una tipografía (Inter), un acento (cian). Rojo/naranja/verde solo para el semáforo. */
-:root{--bg:#0b0d10;--card:#14171c;--line:#23272e;--ink:#f2f4f7;--mute:#8b93a1;--acc:#3fd0e8;--r:#ff5a5a;--o:#ffad33;--g:#3ddc84}
+:root{--bg:#0b0d10;--card:#14171c;--line:#23272e;--ink:#f2f4f7;--mute:#8b93a1;--dim:#3a414c;--acc:#3fd0e8;--r:#ff5a5a;--o:#ffad33;--g:#3ddc84}
 *{box-sizing:border-box;margin:0}
 html,body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-body{padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 108px);max-width:560px;margin:0 auto}
+body{padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 170px);max-width:560px;margin:0 auto;overflow-x:hidden}
 header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
 h1{font-size:15px;font-weight:600;color:var(--mute)}
 #upd{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
 .win{background:var(--card);border-radius:20px;padding:20px;border:1px solid var(--line)}
 .lbl{font-size:13px;color:var(--mute)}
 .brand{font-size:28px;font-weight:800;line-height:1.1;margin-top:4px}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 8px;vertical-align:3px;margin-left:6px;white-space:nowrap}
+.tag.own{color:var(--acc);border-color:var(--acc)}
 .addr{color:var(--mute);margin-top:4px;font-size:15px}
 .price{white-space:nowrap;font-size:clamp(52px,16vw,76px);font-weight:800;line-height:1;margin-top:14px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .price small{font-size:20px;font-weight:600;color:var(--mute);letter-spacing:0}
@@ -51,27 +54,77 @@ summary{color:var(--mute);font-size:14px;cursor:pointer;padding:6px 0}
 .set input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc)}
 .note{font-size:13px;color:var(--mute);margin-top:12px;line-height:1.5}
 .note a{color:var(--acc)}
-.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(transparent,var(--bg) 30%)}
-#btn{display:block;width:100%;max-width:528px;margin:0 auto;padding:18px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font:800 18px Inter,system-ui,sans-serif;min-height:56px}
+
+/* Comparar */
+.zone{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;margin-bottom:12px}
+.zone b{font-weight:600}
+.zone button{background:none;border:0;color:var(--acc);font:600 14px Inter,system-ui,sans-serif;padding:8px 0;white-space:nowrap}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;border-radius:10px;background:none;color:var(--mute);font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 4px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#04181c}
+.rk{list-style:none;padding:0;margin-top:8px}
+.rk li{display:block;padding:14px 2px;border-bottom:1px solid var(--line)}
+.rk .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rk .m{font-weight:800;font-size:18px}
+.rk .v{font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk .v small{font-size:13px;font-weight:600;color:var(--mute)}
+.trk{position:relative;height:10px;margin:10px 0 8px;background:var(--line);border-radius:5px}
+.trk .f{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--dim)}
+.rk li.best .f{background:var(--acc)}
+.trk .rg{position:absolute;top:-3px;height:16px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);opacity:.55}
+.trk .rg:after{content:"";position:absolute;left:0;right:0;top:7px;border-top:2px solid var(--ink)}
+.rk .d{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.rk .d .up{color:var(--ink);font-weight:600}
+.rk .d .bst{color:var(--acc);font-weight:600}
+.rk li.nd .m,.rk li.nd .v{color:var(--mute)}
+.disc{margin-top:14px;padding:14px;border-radius:14px;border:1px solid var(--acc);display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:15px}
+.disc b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* barra inferior: Actualizar + pestañas */
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 8px);background:linear-gradient(transparent,var(--bg) 22%)}
+.bar>*{max-width:528px;margin-left:auto;margin-right:auto}
+#btn{display:block;width:100%;padding:16px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font:800 18px Inter,system-ui,sans-serif;min-height:54px}
 #btn:disabled{opacity:.6}
-#btn:focus-visible,.go:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+nav{display:grid;grid-template-columns:1fr 1fr;margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+nav button{background:none;border:0;color:var(--mute);font:600 15px Inter,system-ui,sans-serif;min-height:48px;position:relative}
+nav button[aria-selected=true]{color:var(--ink)}
+nav button[aria-selected=true]:before{content:"";position:absolute;top:-7px;left:30%;right:30%;height:3px;border-radius:2px;background:var(--acc)}
+button:focus-visible,.go:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.win{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
 <body>
-<header><h1>Gasohol Premium 95</h1><span id="upd"></span></header>
-<main id="out"><div class="msg"><b>Toca «Actualizar»</b>Uso tu ubicación una vez y busco en el radio elegido.</div></main>
+<header><h1 id="ttl">Gasohol Premium 95</h1><span id="upd"></span></header>
 
-<details id="cfg">
-  <summary>Ajustes y fuentes</summary>
-  <div class="set"><label for="radio">Radio de búsqueda (km)</label><input id="radio" type="number" min="0.5" max="25" step="0.5" inputmode="decimal"></div>
-  <div class="set"><label for="usaDesc">Aplicar descuento Repsol + LATAM Pass</label><input id="usaDesc" type="checkbox"></div>
-  <div class="set"><label for="desc">Descuento por galón (S/)</label><input id="desc" type="number" min="0" max="10" step="0.1" inputmode="decimal"></div>
-  <p class="note">El descuento de S/ 3.00 es una campaña Repsol–LATAM Pass con vigencia y solo en estaciones participantes: confírmalo en la app Repsol antes de cargar. Las millas se estiman con la tasa estándar de 1 milla por cada S/ 5 en gasoholes.</p>
-  <p class="note"><b>Precio:</b> Facilito de Osinergmin en vivo; se contrasta con el registro oficial SCOP/PRICE (fecha del reporte). <b>Marca Repsol:</b> red publicada en repsol.pe (incluye afiliadas). <b>Semáforo:</b> robos denunciados (SIDPOL, PNP) en los últimos 12 meses publicados, combinando robos por km² y por 100 mil habitantes, comparado con los distritos de la misma zona. Es un indicador por distrito, no por cuadra. <b>Distancia:</b> en línea recta.</p>
-</details>
+<section id="vCerca" role="tabpanel" aria-labelledby="tCerca">
+  <main id="out"><div class="msg"><b>Toca «Actualizar»</b>Uso tu ubicación una vez y busco en el radio elegido.</div></main>
+  <details id="cfg">
+    <summary>Ajustes y fuentes</summary>
+    <div class="set"><label for="radio">Radio de búsqueda (km)</label><input id="radio" type="number" min="0.5" max="25" step="0.5" inputmode="decimal"></div>
+    <div class="set"><label for="usaDesc">Descuento Repsol + LATAM Pass (solo red propia Repsol)</label><input id="usaDesc" type="checkbox"></div>
+    <div class="set"><label for="desc">Descuento por galón (S/)</label><input id="desc" type="number" min="0" max="10" step="0.1" inputmode="decimal"></div>
+    <p class="note">El descuento y las millas LATAM Pass se aplican solo a estaciones de la red propia Repsol (razón social Repsol Comercial S.A.C. en el registro SCOP). Las Repsol afiliadas van a precio de lista. Millas estimadas: 1 por cada S/ 5 en gasoholes.</p>
+    <p class="note"><b>Precio:</b> Facilito de Osinergmin en vivo, contrastado con el registro SCOP/PRICE (fecha del reporte). <b>Marca y gestión:</b> razón social del registro SCOP; red publicada en repsol.pe; y, si no hay otra fuente, OpenStreetMap (se marca). <b>Semáforo:</b> robos denunciados (SIDPOL, PNP) en los últimos 12 meses publicados, por km² y por 100 mil habitantes, frente a distritos de la misma zona. Es por distrito, no por cuadra. <b>Distancia:</b> en línea recta.</p>
+  </details>
+</section>
 
-<div class="bar"><button id="btn" type="button">Actualizar</button></div>
+<section id="vComp" role="tabpanel" aria-labelledby="tComp" hidden>
+  <div class="zone"><span id="zName">Zona: —</span><button id="zBtn" type="button"></button></div>
+  <div class="seg" role="group" aria-label="Tipo de red">
+    <button type="button" data-v="global">Global</button>
+    <button type="button" data-v="propia">Red propia</button>
+    <button type="button" data-v="terceros">Terceros</button>
+  </div>
+  <div id="comp"><div class="msg"><b>Toca «Actualizar»</b>Comparo el precio promedio por marca en tu zona.</div></div>
+</section>
+
+<div class="bar">
+  <button id="btn" type="button">Actualizar</button>
+  <nav role="tablist">
+    <button id="tCerca" role="tab" type="button" aria-controls="vCerca">Cerca de mí</button>
+    <button id="tComp" role="tab" type="button" aria-controls="vComp">Comparar</button>
+  </nav>
+</div>
 
 <script>
 {
@@ -81,17 +134,21 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const S = (n, d = 2) => "S/ " + Number(n).toFixed(d);
 const store = {get(k, d){try{const v = localStorage.getItem("g95." + k); return v === null ? d : JSON.parse(v)}catch{return d}}, set(k, v){try{localStorage.setItem("g95." + k, JSON.stringify(v))}catch{}}};
 const cfg = {radio: store.get("radio", 5), usaDesc: store.get("usaDesc", true), desc: store.get("desc", 3)};
+const ui = {tab: store.get("tab", "cerca"), vista: store.get("vista", "global"), zona: store.get("zona", "radio")};
 $("#radio").value = cfg.radio; $("#usaDesc").checked = cfg.usaDesc; $("#desc").value = cfg.desc;
-let last = null;
+let last = null, lastDist = null, lastPos = null;
+
 const save = () => {
   cfg.radio = Math.min(25, Math.max(0.5, parseFloat($("#radio").value) || 5));
   cfg.usaDesc = $("#usaDesc").checked;
   cfg.desc = Math.min(10, Math.max(0, parseFloat($("#desc").value) || 0));
   for (const k in cfg) store.set(k, cfg[k]);
   if (last) render(last);
+  renderComp();
 };
 ["#radio", "#usaDesc", "#desc"].forEach(s => $(s).addEventListener("change", save));
 
+/* ---------- utilidades comunes ---------- */
 const SEM = {rojo: "Zona de riesgo alto", naranja: "Zona de riesgo medio", verde: "Zona de riesgo bajo", sin_dato: "Sin dato de riesgo"};
 const sem = g => `<span><span class="dot ${esc(g.semaforo)}"></span>${SEM[g.semaforo] || SEM.sin_dato}</span>`;
 const fecha = iso => {
@@ -99,22 +156,28 @@ const fecha = iso => {
   const d = new Date(iso), now = new Date();
   const hm = d.toLocaleTimeString("es-PE", {hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Lima"});
   const day = x => x.toLocaleDateString("es-PE", {timeZone: "America/Lima"});
-  const y = new Date(now - 864e5);
   if (day(d) === day(now)) return "hoy " + hm;
-  if (day(d) === day(y)) return "ayer " + hm;
+  if (day(d) === day(new Date(now - 864e5))) return "ayer " + hm;
   return d.toLocaleDateString("es-PE", {day: "2-digit", month: "2-digit", timeZone: "America/Lima"}) + " " + hm;
 };
+const dia = iso => new Date(iso).toLocaleDateString("es-PE", {day: "2-digit", month: "2-digit", timeZone: "America/Lima"});
 const maps = g => `https://www.google.com/maps/dir/?api=1&destination=${g.lat},${g.lon}&travelmode=driving`;
 const title = s => String(s || "").toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
 const nombre = g => g.marca === "Repsol" && g.nombre_repsol ? "Repsol " + title(g.nombre_repsol) : (g.marca || g.razon);
 const km = k => k < 1 ? Math.round(k * 1000) + " m" : k.toFixed(1).replace(".", ",") + " km";
+const gestTag = g => !g.marca ? `<span class="tag">sin marca identificada</span>`
+  : g.gestion === "propia" ? `<span class="tag own">Red propia</span>`
+  : g.gestion === "terceros" ? `<span class="tag">${g.marca === "Repsol" ? "Repsol afiliada" : "Abanderada"}</span>`
+  : `<span class="tag">gestión sin clasificar</span>`;
 const flags = g => [g.no_coincide ? `<span class="flag">⚠ precio no coincide (SCOP ${S(g.precio_scop)})</span>` : "",
                     g.fuente !== "Facilito" ? `<span class="flag">no verificado en Facilito</span>` : ""].join("");
-const src = g => `Fuente: ${esc(g.fuente)} · reportado ${esc(fecha(g.fecha_reporte))}`;
+const src = g => `Fuente: ${esc(g.fuente)} · reportado ${esc(fecha(g.fecha_reporte))}${g.fuente_marca === "OpenStreetMap" ? " · marca según OpenStreetMap" : ""}`;
+const descOk = g => g.aplica_descuento && cfg.usaDesc && cfg.desc > 0;
 
+/* ---------- Cerca de mí ---------- */
 function render(d) {
   const list = d.grifos.filter(g => g.km <= cfg.radio).map(g => {
-    const rep = g.marca === "Repsol" && cfg.usaDesc && cfg.desc > 0;
+    const rep = descOk(g);
     return {...g, rep, ef: Math.max(0, g.precio - (rep ? cfg.desc : 0))};
   }).sort((a, b) => a.ef - b.ef || a.km - b.km);
   const extra = d.fuentes.facilito !== "ok" ? `<p class="note flag">Facilito no respondió: se muestran los últimos precios SCOP/PRICE.</p>` : "";
@@ -124,19 +187,19 @@ function render(d) {
   const ahorro = !s2 ? `<span class="lbl">Único grifo en el radio</span>`
     : dif > 0 ? `<span class="save">${S(dif)}/gal menos que el 2.º</span>`
     : `<span class="save">Empata con el 2.º (${esc(nombre(s2))}); este está más cerca</span>`;
-  const millas = w.marca === "Repsol" ? `<span class="lbl">≈ ${(w.ef / 5).toFixed(1)} millas LATAM/gal</span>` : "";
+  const millas = w.aplica_descuento ? `<span class="lbl">≈ ${(w.ef / 5).toFixed(1)} millas LATAM/gal</span>` : "";
   const top = list.slice(0, 5).map((g, i) => `<li>
       <span class="n">${i + 1}</span>
       <span class="t">${esc(nombre(g))}</span>
       <span class="p">${g.rep ? `<span class="strike">${S(g.precio)}</span>` : ""}${S(g.ef)}</span>
-      <span class="s">${km(g.km)} · ${esc(g.distrito || "")} · <span class="dot ${esc(g.semaforo)}"></span>${esc(fecha(g.fecha_reporte))} ${esc(g.fuente === "Facilito" ? "· Facilito" : "· SCOP")} ${flags(g)} · <a href="${maps(g)}" target="_blank" rel="noopener">Cómo llegar</a></span>
+      <span class="s">${g.marca === "Repsol" ? (g.gestion === "propia" ? "Red propia · " : "Repsol afiliada · ") : ""}${km(g.km)} · ${esc(g.distrito || "")} · <span class="dot ${esc(g.semaforo)}"></span>${esc(fecha(g.fecha_reporte))} ${esc(g.fuente === "Facilito" ? "· Facilito" : "· SCOP")} ${flags(g)} · <a href="${maps(g)}" target="_blank" rel="noopener">Cómo llegar</a></span>
     </li>`).join("");
   const rsf = d.repsol_sin_facilito?.length ? `<p class="note">${d.repsol_sin_facilito.length} estación(es) Repsol del radio no figuran en Facilito, así que no tienen precio verificado y no entran al ranking.</p>` : "";
   $("#out").innerHTML = `
     <section class="win" aria-label="Grifo más barato">
       <div class="lbl">Más barato a ${km(w.km)}</div>
-      <div class="brand">${esc(nombre(w))}</div>
-      <div class="addr">${esc(w.direccion)}${w.distrito ? ", " + esc(w.distrito) : ""}${w.marca && w.razon && w.marca !== w.razon ? " · " + esc(w.razon) : ""}</div>
+      <div class="brand">${esc(nombre(w))}${gestTag(w)}</div>
+      <div class="addr">${esc(w.direccion)}${w.distrito ? ", " + esc(w.distrito) : ""} · ${esc(w.razon)}</div>
       <div class="price">${S(w.ef)}<small> /gal</small></div>
       ${w.rep ? `<div class="row"><span class="strike">Lista ${S(w.precio)}</span><span class="lbl">− ${S(cfg.desc)} Repsol + LATAM Pass</span>${millas}</div>` : ""}
       <div class="row">${ahorro}${sem(w)}</div>
@@ -148,26 +211,129 @@ function render(d) {
     <ol>${top}</ol>${rsf}${extra}`;
 }
 
-function fail(t, m) { $("#out").innerHTML = `<div class="msg"><b>${esc(t)}</b>${esc(m)}</div>`; }
+/* ---------- Comparar ---------- */
+const PRINCIPALES = ["Repsol", "Primax", "Pecsa", "Petroperú"];   // siempre visibles (o «sin datos»)
+const VISTAS = {global: "Global", propia: "Red propia", terceros: "Terceros"};
+const avg = a => a.reduce((s, x) => s + x, 0) / a.length;
 
-async function actualizar() {
-  const btn = $("#btn"); btn.disabled = true; btn.textContent = "Obteniendo ubicación…";
+function renderComp() {
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === ui.vista)));
+  $("#zBtn").textContent = ui.zona === "radio" ? "Cambiar a mi distrito" : `Cambiar a ${cfg.radio} km`;
+  const d = ui.zona === "radio" ? last : lastDist;
+  if (!d) {
+    $("#zName").innerHTML = ui.zona === "radio" ? `Zona: <b>${esc(cfg.radio)} km a la redonda</b>` : "Zona: <b>mi distrito</b>";
+    $("#comp").innerHTML = `<div class="msg"><b>Toca «Actualizar»</b>Comparo el precio promedio por marca en tu zona.</div>`;
+    return;
+  }
+  const zona = ui.zona === "radio" ? d.grifos.filter(g => g.km <= cfg.radio) : d.grifos;
+  const zNom = ui.zona === "radio" ? `${cfg.radio} km a la redonda` : `distrito ${title(d.zona?.nombre)}`;
+  $("#zName").innerHTML = `Zona: <b>${esc(zNom)}</b> · ${zona.length} estaciones`;
+
+  const enVista = g => ui.vista === "global" ? true : g.gestion === ui.vista;
+  const conMarca = zona.filter(g => g.marca && enVista(g));
+  const marcas = new Map();
+  for (const g of conMarca) (marcas.get(g.marca) || marcas.set(g.marca, []).get(g.marca)).push(g);
+  // Petroperú no tiene red propia: en esa vista no se lista como «sin datos»
+  const fijas = ui.vista === "propia" ? PRINCIPALES.filter(m => m !== "Petroperú") : PRINCIPALES;
+  for (const m of fijas) if (!marcas.has(m)) marcas.set(m, []);
+  const filas = [...marcas].map(([m, gs]) => {
+    const p = gs.map(g => g.precio);
+    return {m, n: gs.length, prom: p.length ? avg(p) : null, min: p.length ? Math.min(...p) : null, max: p.length ? Math.max(...p) : null,
+            osm: gs.filter(g => g.fuente_marca === "OpenStreetMap").length};
+  }).sort((a, b) => (a.prom ?? 1e9) - (b.prom ?? 1e9) || b.n - a.n);
+  const conDatos = filas.filter(f => f.n);
+  const ref = conDatos[0];   // la marca más barata (si tiene < 3 estaciones, lleva aviso «pocos datos»)
+  const lo = Math.floor(Math.min(...conDatos.map(f => f.min), 99) - 0.5), hi = Math.ceil(Math.max(...conDatos.map(f => f.max), 0) + 0.1);
+  const pos = x => Math.max(0, Math.min(100, (x - lo) / (hi - lo) * 100));
+
+  const li = filas.map(f => {
+    if (!f.n) return `<li class="nd"><div class="h"><span class="m">${esc(f.m)}</span><span class="v">sin datos</span></div><div class="d">Ninguna estación ${ui.vista === "global" ? "" : (ui.vista === "propia" ? "de red propia " : "de terceros ")}con precio en esta zona</div></li>`;
+    const best = f === ref;
+    const diff = ref && !best ? f.prom - ref.prom : 0;
+    return `<li class="${best ? "best" : ""}">
+      <div class="h"><span class="m">${esc(f.m)}</span><span class="v">${S(f.prom)}<small> /gal prom.</small></span></div>
+      <div class="trk" aria-hidden="true"><span class="f" style="width:${pos(f.prom)}%"></span>${f.n > 1 ? `<span class="rg" style="left:${pos(f.min)}%;width:${Math.max(pos(f.max) - pos(f.min), 0.5)}%"></span>` : ""}</div>
+      <div class="d">
+        ${best ? `<span class="bst">más barata</span>` : `<span class="up">+${S(diff)}</span>`}
+        <span>${f.n} ${f.n === 1 ? "estación" : "estaciones"}</span>
+        <span>rango ${S(f.min)} – ${S(f.max)}</span>
+        ${f.n < 3 ? `<span class="flag">pocos datos</span>` : ""}
+        ${f.osm ? `<span>${f.osm} con marca según OpenStreetMap</span>` : ""}
+      </div></li>`;
+  }).join("");
+
+  const rp = zona.filter(g => g.marca === "Repsol" && g.gestion === "propia");
+  const disc = ui.vista !== "terceros" && rp.length && cfg.desc > 0
+    ? `<div class="disc"><span>Repsol propia con descuento <span style="white-space:nowrap">${S(cfg.desc)}</span> (${rp.length} est.)</span><b>${S(avg(rp.map(g => g.precio)) - cfg.desc)}</b></div>` : "";
+  const sinMarca = zona.filter(g => !g.marca);
+  const sinGest = ui.vista === "global" ? [] : zona.filter(g => g.marca && g.gestion === "sin_clasificar");
+  const otros = [
+    sinMarca.length && ui.vista === "global" ? `${sinMarca.length} estaciones sin marca identificada (independientes o no verificables), promedio ${S(avg(sinMarca.map(g => g.precio)))}; no entran al ranking.` : "",
+    sinGest.length ? `${sinGest.length} estaciones de marcas sin clasificación de gestión (${[...new Set(sinGest.map(g => g.marca))].join(", ")}) no entran en esta vista.` : "",
+  ].filter(Boolean).map(t => `<p class="note">${esc(t)}</p>`).join("");
+  const fechas = zona.map(g => g.fecha_reporte).filter(Boolean).sort();
+  const rango = fechas.length ? (dia(fechas[0]) === dia(fechas.at(-1)) ? dia(fechas[0]) : `${dia(fechas[0])} al ${dia(fechas.at(-1))}`) : "sin fecha";
+  const fuente = d.fuentes.facilito === "ok" ? "Facilito (Osinergmin) en vivo" : "SCOP/PRICE (Facilito no respondió)";
+  $("#comp").innerHTML = `
+    <h2>${VISTAS[ui.vista]} · precio de lista promedio, sin descuentos</h2>
+    <ol class="rk">${li}</ol>${disc}${otros}
+    <p class="note">Fuente: ${fuente}, consultado ${esc(fecha(d.consulta.hora))}. Reportes de precio del ${esc(rango)}. Marca y gestión según razón social SCOP, red repsol.pe y OpenStreetMap.</p>`;
+}
+
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => { ui.vista = b.dataset.v; store.set("vista", ui.vista); renderComp(); }));
+$("#zBtn").addEventListener("click", () => {
+  ui.zona = ui.zona === "radio" ? "distrito" : "radio"; store.set("zona", ui.zona);
+  renderComp();
+  if (ui.zona === "distrito" && !lastDist && lastPos) cargar(true);
+});
+
+/* ---------- pestañas ---------- */
+function tab(t) {
+  ui.tab = t; store.set("tab", t);
+  $("#tCerca").setAttribute("aria-selected", String(t === "cerca"));
+  $("#tComp").setAttribute("aria-selected", String(t === "comp"));
+  $("#vCerca").hidden = t !== "cerca"; $("#vComp").hidden = t !== "comp";
+  $("#ttl").textContent = t === "cerca" ? "Gasohol Premium 95" : "Comparar precios · Premium 95";
+  if (t === "comp") renderComp();
+}
+$("#tCerca").addEventListener("click", () => tab("cerca"));
+$("#tComp").addEventListener("click", () => tab("comp"));
+tab(ui.tab);
+
+/* ---------- datos ---------- */
+function fail(t, m) {
+  const h = `<div class="msg"><b>${esc(t)}</b>${esc(m)}</div>`;
+  if (ui.tab === "comp") $("#comp").innerHTML = h; else $("#out").innerHTML = h;
+}
+async function pedir(extra) {
+  const q = new URLSearchParams({lat: lastPos.lat.toFixed(6), lon: lastPos.lon.toFixed(6), r: Math.max(cfg.radio, 5), ...extra});
+  const res = await fetch(API + "?" + q, {cache: "no-store"});
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw {t: "No pude consultar", m: d.error || ("Error " + res.status)};
+  return d;
+}
+async function cargar(soloDistrito = false) {
+  const btn = $("#btn"); btn.disabled = true;
   try {
-    if (!navigator.geolocation) throw {t: "Sin GPS", m: "Este navegador no permite ubicación."};
-    const pos = await new Promise((ok, ko) => navigator.geolocation.getCurrentPosition(ok, ko, {enableHighAccuracy: true, timeout: 15000, maximumAge: 0}))
-      .catch(e => { throw {t: "No pude obtener tu ubicación", m: e.code === 1 ? "Activa el permiso de ubicación para esta página en tu navegador." : "Intenta de nuevo con mejor señal de GPS."}; });
+    if (!soloDistrito || !lastPos) {
+      btn.textContent = "Obteniendo ubicación…";
+      if (!navigator.geolocation) throw {t: "Sin GPS", m: "Este navegador no permite ubicación."};
+      const pos = await new Promise((ok, ko) => navigator.geolocation.getCurrentPosition(ok, ko, {enableHighAccuracy: true, timeout: 15000, maximumAge: 0}))
+        .catch(e => { throw {t: "No pude obtener tu ubicación", m: e.code === 1 ? "Activa el permiso de ubicación para esta página en tu navegador." : "Intenta de nuevo con mejor señal de GPS."}; });
+      lastPos = {lat: pos.coords.latitude, lon: pos.coords.longitude};
+    }
     btn.textContent = "Buscando grifos…";
-    const q = new URLSearchParams({lat: pos.coords.latitude.toFixed(6), lon: pos.coords.longitude.toFixed(6), r: Math.max(cfg.radio, 5)});
-    const res = await fetch(API + "?" + q, {cache: "no-store"});
-    const d = await res.json().catch(() => ({}));
-    if (!res.ok) throw {t: "No pude consultar", m: d.error || ("Error " + res.status)};
-    last = d; render(d);
+    const tareas = [soloDistrito ? null : pedir({}), ui.zona === "distrito" ? pedir({zona: "distrito"}) : null];
+    const [a, b] = await Promise.all(tareas);
+    if (a) { last = a; render(a); }
+    if (b) lastDist = b; else if (!soloDistrito) lastDist = null;
+    renderComp();
     $("#upd").textContent = "Actualizado " + new Date().toLocaleTimeString("es-PE", {hour: "2-digit", minute: "2-digit", hour12: false});
   } catch (e) {
     fail(e.t || "Algo falló", e.m || "Revisa tu conexión e intenta de nuevo.");
   } finally { btn.disabled = false; btn.textContent = "Actualizar"; }
 }
-$("#btn").addEventListener("click", actualizar);
+$("#btn").addEventListener("click", () => cargar());
 }
 </script>
 </body>
