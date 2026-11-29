@@ -1,10 +1,11 @@
 # Grifo 95
 
-Web app personal: grifo más barato de Gasohol Premium 95 cerca de tu ubicación, y comparación de precios por marca.
+Web app personal (Gasohol Premium 95): grifo más barato cerca, comparación de precios por marca y mapa de estaciones.
 
 - Precio: Facilito (Osinergmin) en vivo, contrastado con SCOP/PRICE (registro oficial, se sincroniza cada 3 h).
 - Semáforo: robos denunciados SIDPOL (PNP, datos abiertos), últimos 12 meses publicados, por distrito.
-- Backend: Supabase Edge Function `grifos` (proyecto `grifo-barato`), parámetros `lat`, `lon`, `r` y opcional `zona=distrito`.
+- Backend: Supabase Edge Function `grifos` (proyecto `grifo-barato`): `lat`, `lon`, `r`; opcional `zona=distrito` (mi distrito) o `zona=distritos&d=SAN ISIDRO|LIMA;MIRAFLORES|LIMA` (hasta 10); `lista=distritos` devuelve los distritos con estaciones a ≤ 40 km.
+- Mapa: Leaflet 1.9.4 (incluido en `vendor/leaflet`, licencia BSD-2) con teselas oscuras de CARTO sobre datos © OpenStreetMap.
 
 ## Marca y gestión (red propia / terceros)
 
