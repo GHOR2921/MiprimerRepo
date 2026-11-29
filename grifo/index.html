@@ -93,6 +93,7 @@ summary{color:var(--mute);font-size:14px;cursor:pointer;padding:6px 0}
 .mapwrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
 #map{height:420px;background:#111418}
 .leaflet-container{font-family:Inter,system-ui,sans-serif;background:#111418}
+.leaflet-tile.osc,.osc .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.5)}
 .leaflet-control-attribution{background:rgba(11,13,16,.75)!important;color:var(--mute)!important;font-size:10px}
 .leaflet-control-attribution a{color:var(--mute)!important}
 .leaflet-bar a{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
@@ -153,7 +154,7 @@ button:focus-visible,.go:focus-visible{outline:3px solid var(--acc);outline-offs
     <p class="note" id="baseInfo"></p>
     <div class="set"><span>Volver a descargar todos los distritos</span><button id="reBase" class="chip" type="button">Recargar</button></div>
     <p class="note">El descuento y las millas LATAM Pass se aplican solo a estaciones de la red propia Repsol (razón social Repsol Comercial S.A.C. en el registro SCOP). Las Repsol afiliadas van a precio de lista. Millas estimadas: 1 por cada S/ 5 en gasoholes.</p>
-    <p class="note"><b>Precio:</b> Facilito de Osinergmin en vivo, contrastado con el registro SCOP/PRICE (fecha del reporte). <b>Marca y gestión:</b> razón social del registro SCOP; red publicada en repsol.pe; y, si no hay otra fuente, OpenStreetMap (se marca). Las estaciones sin marca identificada se muestran como <b>Blancas</b>. <b>Semáforo:</b> robos denunciados (SIDPOL, PNP) en los últimos 12 meses publicados, por km² y por 100 mil habitantes, frente a distritos de la misma zona. Es por distrito, no por cuadra. <b>Distancia:</b> en línea recta. <b>Mapa:</b> © OpenStreetMap, estilo © CARTO.</p>
+    <p class="note"><b>Precio:</b> Facilito de Osinergmin en vivo, contrastado con el registro SCOP/PRICE (fecha del reporte). <b>Marca y gestión:</b> razón social del registro SCOP; red publicada en repsol.pe; y, si no hay otra fuente, OpenStreetMap (se marca). Las estaciones sin marca identificada se muestran como <b>Blancas</b>. <b>Semáforo:</b> robos denunciados (SIDPOL, PNP) en los últimos 12 meses publicados, por km² y por 100 mil habitantes, frente a distritos de la misma zona. Es por distrito, no por cuadra. <b>Distancia:</b> en línea recta. <b>Mapa:</b> © OpenStreetMap (colores invertidos para el tema oscuro).</p>
   </details>
 </section>
 
@@ -408,9 +409,10 @@ function initMapa() {
   if (mapa || !window.L) return;
   mapa = L.map("map", {zoomControl: false, attributionControl: true, zoomSnap: 0.25}).setView([-12.0975, -77.0365], 13);
   L.control.zoom({position: "topright"}).addTo(mapa);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    maxZoom: 19, subdomains: "abcd",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+  // Teselas estándar de OpenStreetMap (gratis, sin clave), oscurecidas con CSS para el tema oscuro
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, className: "osc",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
   }).addTo(mapa);
   capa = L.layerGroup().addTo(mapa);
   mapa.on("click", () => { $("#ficha").hidden = true; });
