@@ -7,6 +7,7 @@ Web app personal (Gasohol Premium 95): grifo más barato cerca, comparación de 
 - Backend: Supabase Edge Function `grifos` (proyecto `grifo-barato`): `lat`, `lon`, `r`; opcional `zona=distrito` (mi distrito) o `zona=distritos&d=SAN ISIDRO|LIMA;MIRAFLORES|LIMA` (hasta 10); `lista=distritos` devuelve los distritos con estaciones a ≤ 40 km.
 - Datos en el teléfono: la primera vez se descarga `modo=base` (todas las estaciones a ≤ 40 km desde la copia de Facilito, que se refresca cada 3 h, + SCOP) y se guarda en el navegador. Cada «Actualizar» solo consulta Facilito en vivo en 5 km (o el radio elegido si es mayor) y lo mezcla. La base se vuelve a descargar si pasan 24 h, si te alejas más de 25 km o con «Recargar» en Ajustes.
 - Estaciones sin marca identificada: «Blancas».
+- «Cerca de mí»: Top 10 por precio final (Repsol propia con −S/ 3) y la «más conveniente» = carga + combustible ida y vuelta + tiempo ida y vuelta + recargo por riesgo (supuestos editables en Ajustes). Rutas con `modo=rutas`: TomTom con tráfico en vivo si existe el secreto `TOMTOM_KEY` en Supabase; si no, OSRM (sin tráfico).
 - Mapa: Leaflet 1.9.4 (incluido en `vendor/leaflet`, licencia BSD-2) con teselas estándar de OpenStreetMap (sin clave) oscurecidas con un filtro CSS. CARTO dejó de servir sus teselas sin clave.
 
 ## Marca y gestión (red propia / terceros)

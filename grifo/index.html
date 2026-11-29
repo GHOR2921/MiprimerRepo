@@ -48,6 +48,7 @@ li .s{font-size:13px;color:var(--mute);grid-column:2/4}
 li .p{text-align:right;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
 li .p .strike{font-size:13px;display:block}
 li a{color:var(--acc);text-decoration:none;font-size:13px;font-weight:600}
+li.best .t{color:var(--acc)}
 .msg{padding:28px 8px;text-align:center;color:var(--mute)}
 .msg b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
 details{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
@@ -151,6 +152,12 @@ button:focus-visible,.go:focus-visible{outline:3px solid var(--acc);outline-offs
     <div class="set"><label for="radio">Radio de búsqueda (km)</label><input id="radio" type="number" min="0.5" max="25" step="0.5" inputmode="decimal"></div>
     <div class="set"><label for="usaDesc">Descuento Repsol + LATAM Pass (solo red propia Repsol)</label><input id="usaDesc" type="checkbox"></div>
     <div class="set"><label for="desc">Descuento por galón (S/)</label><input id="desc" type="number" min="0" max="10" step="0.1" inputmode="decimal"></div>
+    <p class="note"><b>Cómo elijo la más conveniente</b> entre las 10 más baratas: costo total = carga + combustible para ir y volver + tu tiempo de viaje (ida y vuelta) + un recargo por riesgo de la zona. Ajusta los supuestos:</p>
+    <div class="set"><label for="gal">Galones por carga</label><input id="gal" type="number" min="1" max="40" step="0.5" inputmode="decimal"></div>
+    <div class="set"><label for="rend">Rendimiento de tu auto (km por galón)</label><input id="rend" type="number" min="10" max="80" step="1" inputmode="decimal"></div>
+    <div class="set"><label for="vh">Valor de tu tiempo (S/ por hora)</label><input id="vh" type="number" min="0" max="200" step="1" inputmode="decimal"></div>
+    <div class="set"><label for="pr">Recargo zona roja (S/)</label><input id="pr" type="number" min="0" max="50" step="0.5" inputmode="decimal"></div>
+    <div class="set"><label for="pn">Recargo zona naranja o sin dato (S/)</label><input id="pn" type="number" min="0" max="50" step="0.5" inputmode="decimal"></div>
     <p class="note" id="baseInfo"></p>
     <div class="set"><span>Volver a descargar todos los distritos</span><button id="reBase" class="chip" type="button">Recargar</button></div>
     <p class="note">El descuento y las millas LATAM Pass se aplican solo a estaciones de la red propia Repsol (razón social Repsol Comercial S.A.C. en el registro SCOP). Las Repsol afiliadas van a precio de lista. Millas estimadas: 1 por cada S/ 5 en gasoholes.</p>
@@ -208,12 +215,14 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const S = (n, d = 2) => "S/ " + Number(n).toFixed(d);
 const store = {get(k, d){try{const v = localStorage.getItem("g95." + k); return v === null ? d : JSON.parse(v)}catch{return d}}, set(k, v){try{localStorage.setItem("g95." + k, JSON.stringify(v)); return true}catch{return false}}};
-const cfg = {radio: store.get("radio", 5), usaDesc: store.get("usaDesc", true), desc: store.get("desc", 3)};
+const cfg = {radio: store.get("radio", 5), usaDesc: store.get("usaDesc", true), desc: store.get("desc", 3),
+             gal: store.get("gal", 10), rend: store.get("rend", 35), vh: store.get("vh", 15), pr: store.get("pr", 4), pn: store.get("pn", 1)};
 const ui = {tab: store.get("tab", "cerca"), vista: store.get("vista", "global"),
             zComp: store.get("zComp", {t: "radio", ds: []}),                 // t: radio | mi | ds
             mGest: store.get("mGest", "todas"), mTop: store.get("mTop", false),
             zMapa: store.get("zMapa", {t: "radio", ds: []})};               // t: radio | ds
 $("#radio").value = cfg.radio; $("#usaDesc").checked = cfg.usaDesc; $("#desc").value = cfg.desc;
+for (const k of ["gal", "rend", "vh", "pr", "pn"]) $("#" + k).value = cfg[k];
 
 /* Datos: «base» = todas las estaciones a ≤ 40 km (se descarga la primera vez y se guarda en el teléfono);
    cada «Actualizar» solo consulta en vivo el radio de 5 km (o tu radio si es mayor) y lo mezcla en la base. */
@@ -225,10 +234,12 @@ const save = () => {
   cfg.radio = Math.min(25, Math.max(0.5, parseFloat($("#radio").value) || 5));
   cfg.usaDesc = $("#usaDesc").checked;
   cfg.desc = Math.min(10, Math.max(0, parseFloat($("#desc").value) || 0));
+  const num = (id, lo, hi, d) => { const v = parseFloat($("#" + id).value); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+  cfg.gal = num("gal", 1, 40, 10); cfg.rend = num("rend", 10, 80, 35); cfg.vh = num("vh", 0, 200, 15); cfg.pr = num("pr", 0, 50, 4); cfg.pn = num("pn", 0, 50, 1);
   for (const k in cfg) store.set(k, cfg[k]);
   renderTodo();
 };
-["#radio", "#usaDesc", "#desc"].forEach(s => $(s).addEventListener("change", save));
+["#radio", "#usaDesc", "#desc", "#gal", "#rend", "#vh", "#pr", "#pn"].forEach(s => $(s).addEventListener("change", save));
 
 /* ---------- utilidades comunes ---------- */
 const hav = (a, b, c, d) => { const t = x => x * Math.PI / 180, h = Math.sin(t(c - a) / 2) ** 2 + Math.cos(t(a)) * Math.cos(t(c)) * Math.sin(t(d - b) / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(h)); };
@@ -295,42 +306,75 @@ const notaFuente = lista => {
   return "Precios: " + (partes.join(" y ") || "sin datos") + ".";
 };
 
-/* ---------- Cerca de mí ---------- */
+/* ---------- Cerca de mí: Top 10 por precio final y la más conveniente (dinero + tiempo + riesgo) ---------- */
+let rutas = {pk: "", fuente: "", trafico: false, aviso: "", m: new Map(), pend: false, error: ""};
+const posKey = () => lastPos ? lastPos.lat.toFixed(4) + "," + lastPos.lon.toFixed(4) + "|" + (vivo?.hora || "") : "";
+async function pedirRutas(lista) {
+  if (!lastPos) return;
+  if (rutas.pk !== posKey()) rutas = {pk: posKey(), fuente: "", trafico: false, aviso: "", m: new Map(), pend: false, error: ""};
+  const faltan = lista.filter(g => !rutas.m.has(g.codigo));
+  if (!faltan.length || rutas.pend) return;
+  rutas.pend = true;
+  try {
+    const d = await pedir({modo: "rutas", dest: faltan.map(g => `${g.lat},${g.lon}`).join(";")});
+    faltan.forEach((g, i) => rutas.m.set(g.codigo, d.rutas[i]));
+    rutas.fuente = d.fuente; rutas.trafico = d.trafico; rutas.aviso = d.aviso || ""; rutas.error = "";
+  } catch (e) { rutas.error = e.m || "sin rutas"; faltan.forEach(g => rutas.m.set(g.codigo, null)); }
+  finally { rutas.pend = false; }
+  renderCerca();
+}
+const PEN = g => g.semaforo === "rojo" ? cfg.pr : g.semaforo === "verde" ? 0 : cfg.pn;
+function evaluar(g) {
+  const r = rutas.m.get(g.codigo);
+  const est = !r;                                                   // sin ruta: estimado con línea recta × 1,3 a 18 km/h
+  const kmR = r ? r.km : g.km * 1.3, min = r ? r.min : kmR / 18 * 60;
+  const carga = cfg.gal * g.ef, desvio = 2 * kmR / cfg.rend * g.ef, tiempo = 2 * min / 60 * cfg.vh, riesgo = PEN(g);
+  return {...g, kmR, min, est, retraso: r?.retraso_min ?? null, carga, desvio, tiempo, riesgo, total: carga + desvio + tiempo + riesgo};
+}
+const minTxt = m => m < 1 ? "<1 min" : Math.round(m) + " min";
+
 function renderCerca() {
   if (!base) return;
-  const list = todos().filter(g => g.km <= cfg.radio && conPrecio(g)).map(g => {
+  const top = todos().filter(g => g.km <= cfg.radio && conPrecio(g)).map(g => {
     const rep = descOk(g);
     return {...g, rep, ef: Math.max(0, g.precio - (rep ? cfg.desc : 0))};   // Repsol propia: precio final con descuento
-  }).sort((a, b) => a.ef - b.ef || a.km - b.km);
+  }).sort((a, b) => a.ef - b.ef || a.km - b.km).slice(0, 10);
   const extra = vivo && vivo.facilito !== "ok" ? `<p class="note flag">Facilito no respondió en la última actualización: se muestran precios de la copia o de SCOP/PRICE.</p>` : "";
-  if (!list.length) { $("#out").innerHTML = `<div class="msg"><b>Sin grifos con Gasohol Premium</b>No encontré precios en ${esc(cfg.radio)} km. Prueba con un radio mayor en Ajustes.</div>` + extra; return; }
-  const w = list[0], s2 = list[1];
-  const dif = s2 ? Math.round((s2.ef - w.ef) * 100) / 100 : null;
-  const ahorro = !s2 ? `<span class="lbl">Único grifo en el radio</span>`
-    : dif > 0 ? `<span class="save">${S(dif)}/gal menos que el 2.º</span>`
-    : `<span class="save">Empata con el 2.º (${esc(nombre(s2))}); este está más cerca</span>`;
-  const millas = w.aplica_descuento ? `<span class="lbl">≈ ${(w.ef / 5).toFixed(1)} millas LATAM/gal</span>` : "";
-  const top = list.slice(0, 10).map((g, i) => `<li>
+  if (!top.length) { $("#out").innerHTML = `<div class="msg"><b>Sin grifos con Gasohol Premium</b>No encontré precios en ${esc(cfg.radio)} km. Prueba con un radio mayor en Ajustes.</div>` + extra; return; }
+  pedirRutas(top);
+  const ev = top.map(evaluar);
+  const listas = ev.every(x => !x.est) || (!rutas.pend && rutas.pk === posKey() && top.every(g => rutas.m.has(g.codigo)));
+  const w = [...ev].sort((a, b) => a.total - b.total)[0];          // la más conveniente
+  const barata = ev[0];
+  const tFuente = !listas ? "calculando rutas…"
+    : rutas.error ? "sin rutas (" + rutas.error + "): tiempo estimado por distancia en línea recta"
+    : rutas.trafico ? "ruta con tráfico en vivo (TomTom)" : "ruta por calles sin tráfico en vivo (OpenStreetMap); en hora punta puede tomar más";
+  const comp = w.codigo === barata.codigo ? `<span class="save">También es la más barata</span>`
+    : `<span class="save">La más barata es ${esc(nombre(barata))} (${S(barata.ef)}), pero en total te cuesta ${S(barata.total - w.total)} más</span>`;
+  const desg = `Carga ${S(w.carga)} · ir y volver ${S(w.desvio)} · tiempo ${S(w.tiempo)} · riesgo ${S(w.riesgo)}`;
+  const li = ev.map((g, i) => `<li${g.codigo === w.codigo ? ' class="best"' : ""}>
       <span class="n">${i + 1}</span>
-      <span class="t">${esc(nombre(g))}</span>
+      <span class="t">${g.codigo === w.codigo ? "★ " : ""}${esc(nombre(g))}</span>
       <span class="p">${g.rep ? `<span class="strike">${S(g.precio)}</span>` : ""}${S(g.ef)}</span>
-      <span class="s">${g.marca === "Repsol" ? (g.gestion === "propia" ? "Propia −" + S(cfg.desc) + " · " : "Afiliada · ") : ""}${km(g.km)} · ${esc(g.distrito || "")} · <span class="dot ${esc(g.semaforo)}"></span>${esc(fecha(g.fecha_reporte))} · ${esc(g.en_vivo ? "en vivo" : "copia")} ${flags(g)} · <a href="${maps(g)}" target="_blank" rel="noopener">Cómo llegar</a></span>
+      <span class="s">${g.marca === "Repsol" ? (g.gestion === "propia" ? "Propia −" + S(cfg.desc) + " · " : "Afiliada · ") : ""}${listas ? (g.est ? "≈" : "") + minTxt(g.min) + " · " : ""}${km(g.km)} · <span class="dot ${esc(g.semaforo)}"></span>${esc(title(g.distrito || ""))} · <span style="white-space:nowrap">total ${listas ? S(g.total) : "…"}</span> · ${esc(fecha(g.fecha_reporte))} ${esc(g.en_vivo ? "en vivo" : "copia")} ${flags(g)} · <a href="${maps(g)}" target="_blank" rel="noopener">Cómo llegar</a></span>
     </li>`).join("");
   const desc = cfg.usaDesc && cfg.desc > 0 ? `con −${S(cfg.desc)} en Repsol propia` : "sin descuentos";
   $("#out").innerHTML = `
-    <section class="win" aria-label="Grifo más barato">
-      <div class="lbl">Más barato a ${km(w.km)}</div>
+    <section class="win" aria-label="Grifo más conveniente">
+      <div class="lbl">${listas ? "Más conveniente" : "Más barato (evaluando rutas…)"} · ${listas ? (w.est ? "≈" : "") + minTxt(w.min) + " · " : ""}${km(w.km)}</div>
       <div class="brand">${esc(nombre(w))}${gestTag(w)}</div>
       <div class="addr">${esc(w.direccion)}${w.distrito ? ", " + esc(w.distrito) : ""} · ${esc(w.razon)}</div>
       <div class="price">${S(w.ef)}<small> /gal</small></div>
-      ${w.rep ? `<div class="row"><span class="strike">Lista ${S(w.precio)}</span><span class="lbl">− ${S(cfg.desc)} Repsol + LATAM Pass</span>${millas}</div>` : ""}
-      <div class="row">${ahorro}${sem(w)}</div>
+      ${w.rep ? `<div class="row"><span class="strike">Lista ${S(w.precio)}</span><span class="lbl">− ${S(cfg.desc)} Repsol + LATAM Pass</span>${w.aplica_descuento ? `<span class="lbl">≈ ${(w.ef / 5).toFixed(1)} millas LATAM/gal</span>` : ""}</div>` : ""}
+      ${listas ? `<div class="row"><b>Total ${S(w.total)}</b><span class="lbl">por ${esc(cfg.gal)} gal</span></div><div class="lbl" style="margin-top:4px">${esc(desg)}</div><div class="row">${comp}</div>` : ""}
+      <div class="row">${sem(w)}${w.retraso ? `<span class="lbl">+${minTxt(w.retraso)} por tráfico</span>` : ""}</div>
       ${flags(w) ? `<div class="row">${flags(w)}</div>` : ""}
-      <div class="src">${src(w)}</div>
+      <div class="src">${src(w)} · Tiempo: ${esc(tFuente)}</div>
       <a class="go" href="${maps(w)}" target="_blank" rel="noopener">Cómo llegar</a>
     </section>
-    <h2>Top 10 por precio final (${desc}) · ${list.length} grifos en ${esc(cfg.radio)} km</h2>
-    <ol>${top}</ol>${extra}`;
+    <h2>Top 10 más baratos por precio final (${desc}) · ★ = más conveniente</h2>
+    <ol>${li}</ol>
+    <p class="note">Total = ${esc(cfg.gal)} gal × precio final + combustible para ir y volver (${esc(cfg.rend)} km/gal) + tu tiempo ida y vuelta (S/ ${esc(cfg.vh)}/h) + recargo por riesgo (rojo S/ ${esc(cfg.pr)}, naranja o sin dato S/ ${esc(cfg.pn)}). Cámbialo en Ajustes.</p>${extra}`;
 }
 
 /* ---------- Comparar ---------- */
@@ -584,7 +628,7 @@ async function actualizar(forzarBase = false) {
       const idx = new Map(base.grifos.map((g, i) => [g.codigo, i]));
       for (const g of d.grifos) { const i = idx.get(g.codigo); if (i == null) base.grifos.push(g); else base.grifos[i] = g; }
     }
-    recalcKm(); guardar(); ultimaClaveFit = "";
+    recalcKm(); guardar(); ultimaClaveFit = ""; rutas.pk = "";
     renderTodo();
     const err = [rb, rv].find(x => x.status === "rejected");
     if (err) fail(err.reason.t || "Algo falló", err.reason.m || "Revisa tu conexión e intenta de nuevo.");
