@@ -5,6 +5,8 @@ Web app personal (Gasohol Premium 95): grifo más barato cerca, comparación de 
 - Precio: Facilito (Osinergmin) en vivo, contrastado con SCOP/PRICE (registro oficial, se sincroniza cada 3 h).
 - Semáforo: robos denunciados SIDPOL (PNP, datos abiertos), últimos 12 meses publicados, por distrito.
 - Backend: Supabase Edge Function `grifos` (proyecto `grifo-barato`): `lat`, `lon`, `r`; opcional `zona=distrito` (mi distrito) o `zona=distritos&d=SAN ISIDRO|LIMA;MIRAFLORES|LIMA` (hasta 10); `lista=distritos` devuelve los distritos con estaciones a ≤ 40 km.
+- Datos en el teléfono: la primera vez se descarga `modo=base` (todas las estaciones a ≤ 40 km desde la copia de Facilito, que se refresca cada 3 h, + SCOP) y se guarda en el navegador. Cada «Actualizar» solo consulta Facilito en vivo en 5 km (o el radio elegido si es mayor) y lo mezcla. La base se vuelve a descargar si pasan 24 h, si te alejas más de 25 km o con «Recargar» en Ajustes.
+- Estaciones sin marca identificada: «Blancas».
 - Mapa: Leaflet 1.9.4 (incluido en `vendor/leaflet`, licencia BSD-2) con teselas oscuras de CARTO sobre datos © OpenStreetMap.
 
 ## Marca y gestión (red propia / terceros)
