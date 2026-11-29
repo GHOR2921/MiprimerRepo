@@ -310,7 +310,7 @@ function renderCerca() {
     : dif > 0 ? `<span class="save">${S(dif)}/gal menos que el 2.º</span>`
     : `<span class="save">Empata con el 2.º (${esc(nombre(s2))}); este está más cerca</span>`;
   const millas = w.aplica_descuento ? `<span class="lbl">≈ ${(w.ef / 5).toFixed(1)} millas LATAM/gal</span>` : "";
-  const top = list.slice(0, 5).map((g, i) => `<li>
+  const top = list.slice(0, 10).map((g, i) => `<li>
       <span class="n">${i + 1}</span>
       <span class="t">${esc(nombre(g))}</span>
       <span class="p">${g.rep ? `<span class="strike">${S(g.precio)}</span>` : ""}${S(g.ef)}</span>
@@ -329,7 +329,7 @@ function renderCerca() {
       <div class="src">${src(w)}</div>
       <a class="go" href="${maps(w)}" target="_blank" rel="noopener">Cómo llegar</a>
     </section>
-    <h2>Top 5 por precio final (${desc}) · ${list.length} grifos en ${esc(cfg.radio)} km</h2>
+    <h2>Top 10 por precio final (${desc}) · ${list.length} grifos en ${esc(cfg.radio)} km</h2>
     <ol>${top}</ol>${extra}`;
 }
 
