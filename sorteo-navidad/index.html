@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intercambio Navidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: cálido, festivo y simple; familia por WhatsApp.
+IDEA: un sobre sellado de intercambio: cada quien abre el suyo.
+PICTURE: la herramienta misma; en el link personal, un sobre grande que se abre.
+COLOUR and TYPE: pino profundo, nieve, acento arándano; DM Serif Display + Inter.
+LAYOUT: una columna tranquila, móvil primero.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#0b1f18);--ink:light-dark(#10231c,#eef3ef);--mute:light-dark(#5b6b64,#a9bbb2);--pine:#0f3d2e;--berry:#c8102e;--line:light-dark(#dfe5e1,#244a3c);--field:light-dark(#fff,#0f2a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--pine);color:#fff;padding:28px max(5vw,16px) 26px}
+.top h1{font:400 clamp(32px,7vw,46px)/1.05 "DM Serif Display",Georgia,serif;margin:0;text-wrap:balance}
+.top p{margin:8px 0 0;color:#cfe3d9;max-width:60ch}
+main{max-width:620px;margin:0 auto;padding:24px max(5vw,16px) 48px}
+label{display:block;font-weight:600;margin:18px 0 6px}
+.hint{color:var(--mute);font-size:14px;margin:4px 0 0}
+textarea,input{width:100%;font:16px/1.4 Inter,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink)}
+#names{min-height:230px;resize:vertical}
+.w textarea{min-height:84px;resize:vertical}
+textarea:focus,input:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
+details{margin-top:20px;border:1px solid var(--line);border-radius:12px;padding:0 14px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+details[open] summary{border-bottom:1px solid var(--line);margin-bottom:6px}
+.w{padding-bottom:12px}
+.w label{margin:12px 0 6px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border:0;border-radius:12px;font:600 16px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.go{background:var(--berry);color:#fff;width:100%;margin-top:22px}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.wa{background:#1f8f4e;color:#fff}
+.err{color:var(--berry);font-weight:600;min-height:1.4em;margin:10px 0 0}
+.list{list-style:none;padding:0;margin:18px 0 0;border-top:1px solid var(--line)}
+.list li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.list .n{flex:1 1 140px;font-weight:600;font-size:17px}
+.list .done{color:var(--mute);font-weight:400;font-size:14px}
+.note{background:light-dark(#eef5f1,#102a20);border-radius:12px;padding:14px 16px;margin-top:18px;font-size:15px}
+.hidden{display:none!important}
+/* reveal */
+.rv{min-height:100vh;display:grid;place-items:center;padding:32px 16px;background:var(--pine);color:#fff;text-align:center}
+.rv>div{width:min(520px,100%)}
+.env{width:min(360px,88vw);aspect-ratio:1.5;position:relative;margin:26px auto 30px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
+.env svg{width:100%;height:100%;display:block}
+.flap{transform-origin:50% 0;transition:transform .8s ease}
+.open .flap{transform:scaleY(-1)}
+.rv h2{font:400 clamp(30px,7vw,44px)/1.05 "DM Serif Display",serif;margin:0}
+.rv p{color:#cfe3d9;margin:8px 0}
+.who{font:400 clamp(40px,11vw,64px)/1.05 "DM Serif Display",serif;color:#fff;margin:6px 0 10px;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+.meta span{background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px;font-size:15px;white-space:nowrap}
+.ideas{text-align:left;background:rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;margin:18px 0 8px}
+.ideas h3{margin:0 0 8px;font-size:16px;font-weight:600}
+.ideas ul{margin:0;padding-left:20px}
+.ideas li{margin:6px 0;overflow-wrap:anywhere}
+.ideas a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.ideas .free{margin:0;color:#cfe3d9}
+.rv .go{max-width:320px}
+@media(prefers-reduced-motion:reduce){.flap{transition:none}}
+</style>
+</head>
+<body>
+
+<div id="org">
+  <header class="top">
+    <h1>Intercambio Navidad 🎄</h1>
+    <p>Sorteo secreto: cada persona recibe su propio link y solo ella ve a quién le toca. Quien organiza no ve ningún resultado.</p>
+  </header>
+  <main>
+    <section id="setup">
+      <label for="names">Participantes (uno por línea)</label>
+      <textarea id="names" spellcheck="false">Mateo
+Tía Marianella
+Álvaro
+Carlos
+Paula
+Renzo
+Tía Mariel</textarea>
+      <p class="hint">Agrega o quita nombres antes de sortear (ej. Valeria si confirma).</p>
+
+      <details>
+        <summary>Ideas de regalo con links (opcional)</summary>
+        <p class="hint">Solo si ya te las pasaron. Quien regala verá las ideas de su persona; si queda vacío, el regalo es a su criterio.</p>
+        <div class="w" id="wishes"></div>
+      </details>
+
+      <label for="date">Fecha de entrega (opcional)</label>
+      <input id="date" placeholder="24 de diciembre">
+
+      <button class="go" id="draw">Hacer el sorteo</button>
+      <p class="err" id="err" role="alert"></p>
+    </section>
+
+    <section id="links" class="hidden">
+      <div class="note">✅ Sorteo hecho. Manda a cada persona <b>su</b> link por WhatsApp. No abras los links de otros: ahí está su resultado.</div>
+      <ul class="list" id="list"></ul>
+      <p class="hint">Se guarda en este navegador por si recargas. Si vuelves a sortear, los links que ya mandaste dejan de valer.</p>
+      <button class="ghost go" id="reset">Nuevo sorteo</button>
+    </section>
+  </main>
+</div>
+
+<div id="reveal" class="rv hidden">
+  <div>
+    <h2 id="hi">Hola</h2>
+    <p id="sub">Tu sobre del intercambio está listo.</p>
+    <div class="env" id="env" aria-hidden="true">
+      <svg viewBox="0 0 300 200">
+        <rect x="4" y="30" width="292" height="166" rx="10" fill="#f7f5f0"/>
+        <path d="M4 196 L150 104 L296 196 Z" fill="#e9e4da"/>
+        <path d="M4 40 L150 130 L296 40" fill="none" stroke="#ddd6c8" stroke-width="2"/>
+        <g class="flap"><path d="M4 30 L150 128 L296 30 Z" fill="#efe9de"/></g>
+        <circle cx="150" cy="118" r="20" fill="#c8102e"/>
+        <path d="M150 108 l3 7 7 .5-5.5 4.5 2 7-6.5-4-6.5 4 2-7-5.5-4.5 7-.5z" fill="#fff" opacity=".9"/>
+      </svg>
+    </div>
+    <div id="result" class="hidden">
+      <p>Te tocó regalarle a</p>
+      <div class="who" id="who"></div>
+      <div class="meta" id="meta"></div>
+      <div class="ideas" id="ideas"></div>
+      <p>Guárdalo en secreto 🤫</p>
+    </div>
+    <button class="go" id="open">Abrir mi sobre</button>
+    <p class="hint" id="bad" style="color:#ffd3da"></p>
+  </div>
+</div>
+
+<script>
+{
+const BASE = location.href.split("#")[0];
+const KEY = "navidad-familia-2026";
+const MAXW = 600;
+const $ = id => document.getElementById(id);
+const enc = new TextEncoder(), dec = new TextDecoder();
+const kb = enc.encode(KEY);
+const mask = (b, i) => b ^ kb[i % kb.length] ^ ((i * 31) & 255);
+const pack = o => { const b = enc.encode(JSON.stringify(o)); let s = ""; b.forEach((x,i)=>{ s += String.fromCharCode(mask(x,i)); }); return "s" + btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); };
+const unpack = h => { let t = h.slice(1).replace(/-/g,"+").replace(/_/g,"/"); while (t.length % 4) t += "="; const s = atob(t); const b = new Uint8Array(s.length); for (let i=0;i<s.length;i++) b[i] = mask(s.charCodeAt(i), i); return JSON.parse(dec.decode(b)); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function linkify(t){ let out = "", last = 0; for (const m of t.matchAll(/https?:\/\/[^\s]+/g)) { const u = m[0]; out += esc(t.slice(last, m.index)) + `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.length > 46 ? u.slice(0,43) + "…" : u)}</a>`; last = m.index + u.length; } return out + esc(t.slice(last)); }
+const store = { get(){ try { return JSON.parse(localStorage.getItem("sorteo-nav") || "null"); } catch(e){ return null; } }, set(v){ try { v ? localStorage.setItem("sorteo-nav", JSON.stringify(v)) : localStorage.removeItem("sorteo-nav"); } catch(e){} } };
+const wish = new Map();
+const getNames = () => $("names").value.split("\n").map(s=>s.trim()).filter(Boolean);
+
+function renderWishes(){
+  $("wishes").innerHTML = getNames().map((n,i)=>`<label for="w${i}">${esc(n)}</label><textarea id="w${i}" data-n="${esc(n)}" maxlength="${MAXW}" placeholder="Ideas o links, uno por línea">${esc(wish.get(n) || "")}</textarea>`).join("");
+}
+$("wishes").addEventListener("input", e => { const t = e.target.closest("textarea"); if (t) wish.set(t.dataset.n, t.value); });
+$("names").addEventListener("input", renderWishes);
+
+function shuffle(a){ const r = a.slice(); for (let i=r.length-1;i>0;i--){ const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i+1); [r[i],r[j]]=[r[j],r[i]]; } return r; }
+
+function draw(){
+  const names = getNames();
+  const low = names.map(n=>n.toLowerCase());
+  if (names.length < 3) return $("err").textContent = "Necesitas al menos 3 personas.";
+  if (new Set(low).size !== low.length) return $("err").textContent = "Hay nombres repetidos; diferéncialos (ej. Carlos L.).";
+  $("err").textContent = "";
+  const order = shuffle(names); // ciclo único: nadie se toca a sí mismo
+  const f = $("date").value.trim();
+  const items = order.map((g,i)=>{ const r = order[(i+1)%order.length]; return { n:g, code: pack({g, r, w:(wish.get(r)||"").trim(), f}), sent:false }; });
+  items.sort((x,y)=>names.indexOf(x.n)-names.indexOf(y.n));
+  store.set(items); showLinks(items);
+}
+
+function showLinks(items){
+  $("setup").classList.add("hidden"); $("links").classList.remove("hidden");
+  $("list").innerHTML = items.map((it,i)=>{
+    const url = BASE + "#" + it.code;
+    const msg = `🎄 Hola ${it.n}! Ya se hizo el sorteo del Intercambio de Navidad. Abre tu link (es solo para ti, no lo compartas): ${url}`;
+    return `<li><span class="n">${esc(it.n)} ${it.sent?'<span class="done">· enviado</span>':''}</span>
+      <a class="btn wa" data-i="${i}" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>
+      <button class="ghost" data-c="${i}" data-msg="${esc(msg)}">Copiar</button></li>`;
+  }).join("");
+}
+
+function mark(i){ const it = store.get(); if (!it) return; it[i].sent = true; store.set(it); showLinks(it); }
+
+$("list").addEventListener("click", e => {
+  const a = e.target.closest("[data-i]"); if (a) { setTimeout(()=>mark(+a.dataset.i), 300); return; }
+  const c = e.target.closest("[data-c]"); if (!c) return;
+  navigator.clipboard.writeText(c.dataset.msg).then(()=>{ c.textContent = "Copiado ✓"; setTimeout(()=>mark(+c.dataset.c), 900); }).catch(()=>{ c.textContent = "No se pudo copiar"; });
+});
+$("draw").addEventListener("click", draw);
+$("reset").addEventListener("click", () => { store.set(null); $("links").classList.add("hidden"); $("setup").classList.remove("hidden"); });
+
+function route(){
+  const h = location.hash.slice(1);
+  if (h && /^s[A-Za-z0-9_-]+$/.test(h)) {
+    $("org").classList.add("hidden"); $("reveal").classList.remove("hidden");
+    try {
+      const d = unpack(h);
+      $("hi").textContent = "Hola, " + d.g;
+      $("who").textContent = d.r;
+      $("meta").innerHTML = d.f ? `<span>📅 ${esc(d.f)}</span>` : "";
+      const lines = (d.w || "").split("\n").map(s=>s.trim()).filter(Boolean);
+      $("ideas").innerHTML = lines.length
+        ? `<h3>Ideas de ${esc(d.r)}</h3><ul>${lines.map(l=>`<li>${linkify(l)}</li>`).join("")}</ul>`
+        : `<p class="free">No dejó ideas: el regalo queda a tu criterio 🎁</p>`;
+    } catch(e) { $("bad").textContent = "Este link no es válido. Pide que te lo reenvíen."; $("open").classList.add("hidden"); }
+  } else {
+    $("reveal").classList.add("hidden"); $("org").classList.remove("hidden");
+    const saved = store.get(); if (saved) showLinks(saved);
+  }
+}
+$("open").addEventListener("click", () => { $("env").classList.add("open"); $("open").classList.add("hidden"); $("sub").textContent = ""; setTimeout(()=>$("result").classList.remove("hidden"), 500); });
+window.addEventListener("hashchange", route);
+renderWishes();
+route();
+}
+</script>
+</body>
+</html>
