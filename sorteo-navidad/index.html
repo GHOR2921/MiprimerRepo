@@ -3,19 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Intercambio Navidad</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/*
-VOICE: cálido, festivo y simple; familia por WhatsApp.
-IDEA: un sobre sellado de intercambio: cada quien abre el suyo.
-PICTURE: la herramienta misma; en el link personal, un sobre grande que se abre.
-COLOUR and TYPE: pino profundo, nieve, acento arándano; DM Serif Display + Inter.
-LAYOUT: una columna tranquila, móvil primero.
-*/
 :root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#0b1f18);--ink:light-dark(#10231c,#eef3ef);--mute:light-dark(#5b6b64,#a9bbb2);--pine:#0f3d2e;--berry:#c8102e;--line:light-dark(#dfe5e1,#244a3c);--field:light-dark(#fff,#0f2a20)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .top{background:var(--pine);color:#fff;padding:28px max(5vw,16px) 26px}
@@ -25,7 +18,8 @@ main{max-width:620px;margin:0 auto;padding:24px max(5vw,16px) 48px}
 label{display:block;font-weight:600;margin:18px 0 6px}
 .hint{color:var(--mute);font-size:14px;margin:4px 0 0}
 textarea,input{width:100%;font:16px/1.4 Inter,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink)}
-#names{min-height:230px;resize:vertical}
+#names{min-height:280px;resize:vertical}
+#helpers{min-height:84px;resize:vertical}
 .w textarea{min-height:84px;resize:vertical}
 textarea:focus,input:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
 details{margin-top:20px;border:1px solid var(--line);border-radius:12px;padding:0 14px}
@@ -40,19 +34,20 @@ button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8p
 .err{color:var(--berry);font-weight:600;min-height:1.4em;margin:10px 0 0}
 .list{list-style:none;padding:0;margin:18px 0 0;border-top:1px solid var(--line)}
 .list li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
-.list .n{flex:1 1 140px;font-weight:600;font-size:17px}
-.list .done{color:var(--mute);font-weight:400;font-size:14px}
+.list .n{flex:1 1 160px;font-weight:600;font-size:17px}
+.list .sm{display:block;color:var(--mute);font-weight:400;font-size:14px}
 .note{background:light-dark(#eef5f1,#102a20);border-radius:12px;padding:14px 16px;margin-top:18px;font-size:15px}
 .hidden{display:none!important}
-/* reveal */
 .rv{min-height:100vh;display:grid;place-items:center;padding:32px 16px;background:var(--pine);color:#fff;text-align:center}
 .rv>div{width:min(520px,100%)}
-.env{width:min(360px,88vw);aspect-ratio:1.5;position:relative;margin:26px auto 30px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
+.env{width:min(360px,88vw);aspect-ratio:1.5;margin:22px auto 26px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
 .env svg{width:100%;height:100%;display:block}
 .flap{transform-origin:50% 0;transition:transform .8s ease}
 .open .flap{transform:scaleY(-1)}
 .rv h2{font:400 clamp(30px,7vw,44px)/1.05 "DM Serif Display",serif;margin:0}
 .rv p{color:#cfe3d9;margin:8px 0}
+.guide{background:#fff;color:#10231c;border-radius:14px;padding:14px 16px;margin:16px 0 0;text-align:left;font-size:17px}
+.guide b{color:#c8102e}
 .who{font:400 clamp(40px,11vw,64px)/1.05 "DM Serif Display",serif;color:#fff;margin:6px 0 10px;text-wrap:balance}
 .meta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
 .meta span{background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px;font-size:15px;white-space:nowrap}
@@ -62,7 +57,7 @@ button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8p
 .ideas li{margin:6px 0;overflow-wrap:anywhere}
 .ideas a{color:#fff;text-decoration:underline;text-underline-offset:3px}
 .ideas .free{margin:0;color:#cfe3d9}
-.rv .go{max-width:320px}
+.rv .go{max-width:320px;font-size:18px;min-height:56px}
 @media(prefers-reduced-motion:reduce){.flap{transition:none}}
 </style>
 </head>
@@ -86,7 +81,11 @@ Mateo
 Chalo
 Paula
 Marianella</textarea>
-      <p class="hint">Agrega o quita nombres antes de sortear.</p>
+
+      <label for="helpers">Ayudantes (quien abre el link por otra persona)</label>
+      <textarea id="helpers" spellcheck="false">Aida: Marianella
+Bertha: Álvaro</textarea>
+      <p class="hint">Formato "Persona: Ayudante". El link de esa persona se le manda a su ayudante, y el sorteo evita que a la persona le toque su ayudante.</p>
 
       <details>
         <summary>Ideas de regalo con links (opcional)</summary>
@@ -113,6 +112,7 @@ Marianella</textarea>
 <div id="reveal" class="rv hidden">
   <div>
     <h2 id="hi">Hola</h2>
+    <div class="guide hidden" id="guide"></div>
     <p id="sub">Tu sobre del intercambio está listo.</p>
     <div class="env" id="env" aria-hidden="true">
       <svg viewBox="0 0 300 200">
@@ -125,13 +125,13 @@ Marianella</textarea>
       </svg>
     </div>
     <div id="result" class="hidden">
-      <p>Te tocó regalarle a</p>
+      <p id="lead">Te tocó regalarle a</p>
       <div class="who" id="who"></div>
       <div class="meta" id="meta"></div>
       <div class="ideas" id="ideas"></div>
-      <p>Guárdalo en secreto 🤫</p>
+      <p id="secret">Guárdalo en secreto 🤫</p>
     </div>
-    <button class="go" id="open">Abrir mi sobre</button>
+    <button class="go" id="open">Abrir el sobre</button>
     <p class="hint" id="bad" style="color:#ffd3da"></p>
   </div>
 </div>
@@ -148,6 +148,7 @@ const mask = (b, i) => b ^ kb[i % kb.length] ^ ((i * 31) & 255);
 const pack = o => { const b = enc.encode(JSON.stringify(o)); let s = ""; b.forEach((x,i)=>{ s += String.fromCharCode(mask(x,i)); }); return "s" + btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); };
 const unpack = h => { let t = h.slice(1).replace(/-/g,"+").replace(/_/g,"/"); while (t.length % 4) t += "="; const s = atob(t); const b = new Uint8Array(s.length); for (let i=0;i<s.length;i++) b[i] = mask(s.charCodeAt(i), i); return JSON.parse(dec.decode(b)); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => s.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 function linkify(t){ let out = "", last = 0; for (const m of t.matchAll(/https?:\/\/[^\s]+/g)) { const u = m[0]; out += esc(t.slice(last, m.index)) + `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.length > 46 ? u.slice(0,43) + "…" : u)}</a>`; last = m.index + u.length; } return out + esc(t.slice(last)); }
 const store = { get(){ try { return JSON.parse(localStorage.getItem("sorteo-nav") || "null"); } catch(e){ return null; } }, set(v){ try { v ? localStorage.setItem("sorteo-nav", JSON.stringify(v)) : localStorage.removeItem("sorteo-nav"); } catch(e){} } };
 const wish = new Map();
@@ -159,27 +160,60 @@ function renderWishes(){
 $("wishes").addEventListener("input", e => { const t = e.target.closest("textarea"); if (t) wish.set(t.dataset.n, t.value); });
 $("names").addEventListener("input", renderWishes);
 
-function shuffle(a){ const r = a.slice(); for (let i=r.length-1;i>0;i--){ const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i+1); [r[i],r[j]]=[r[j],r[i]]; } return r; }
+function rand(n){ return crypto.getRandomValues(new Uint32Array(1))[0] % n; }
+function shuffle(a){ const r = a.slice(); for (let i=r.length-1;i>0;i--){ const j = rand(i+1); [r[i],r[j]]=[r[j],r[i]]; } return r; }
+
+function parseHelpers(names){
+  const byNorm = new Map(names.map(n=>[norm(n), n]));
+  const map = new Map();
+  for (const line of $("helpers").value.split("\n")) {
+    if (!line.trim()) continue;
+    const [p, h] = line.split(":").map(s=>s && s.trim());
+    const pn = p && byNorm.get(norm(p)), hn = h && byNorm.get(norm(h));
+    if (!pn || !hn) throw `Revisa ayudantes: "${line.trim()}" (los dos nombres deben estar en la lista).`;
+    if (pn === hn) throw `Una persona no puede ser su propia ayudante: ${pn}.`;
+    map.set(pn, hn);
+  }
+  return map;
+}
 
 function draw(){
   const names = getNames();
-  const low = names.map(n=>n.toLowerCase());
+  const low = names.map(norm);
   if (names.length < 3) return $("err").textContent = "Necesitas al menos 3 personas.";
   if (new Set(low).size !== low.length) return $("err").textContent = "Hay nombres repetidos; diferéncialos (ej. Carlos L.).";
+  let helpers;
+  try { helpers = parseHelpers(names); } catch(m) { return $("err").textContent = m; }
+  // Ciclo único (nadie se toca a sí mismo); se repite hasta que nadie reciba a su propio ayudante
+  let order = null;
+  for (let t = 0; t < 5000; t++) {
+    const o = shuffle(names);
+    if (o.every((g,i)=> helpers.get(g) !== o[(i+1)%o.length])) { order = o; break; }
+  }
+  if (!order) return $("err").textContent = "No se pudo armar un sorteo con esas restricciones.";
   $("err").textContent = "";
-  const order = shuffle(names); // ciclo único: nadie se toca a sí mismo
   const f = $("date").value.trim();
-  const items = order.map((g,i)=>{ const r = order[(i+1)%order.length]; return { n:g, code: pack({g, r, w:(wish.get(r)||"").trim(), f}), sent:false }; });
+  const items = order.map((g,i)=>{
+    const r = order[(i+1)%order.length], h = helpers.get(g) || "";
+    return { n:g, h, code: pack({g, r, h, w:(wish.get(r)||"").trim(), f}), sent:false };
+  });
   items.sort((x,y)=>names.indexOf(x.n)-names.indexOf(y.n));
   store.set(items); showLinks(items);
+}
+
+function message(it){
+  const url = BASE + "#" + it.code;
+  return it.h
+    ? `🎄 Hola ${it.h}! Este es el link del Intercambio de Navidad de *${it.n}*. Por favor ábrelo junto con ${it.n}, dile a quién le tocó regalar y ayúdala con el regalo 🙏 (no lo compartas con nadie más): ${url}`
+    : `🎄 Hola ${it.n}! Ya se hizo el sorteo del Intercambio de Navidad. Abre tu link (es solo para ti, no lo compartas): ${url}`;
 }
 
 function showLinks(items){
   $("setup").classList.add("hidden"); $("links").classList.remove("hidden");
   $("list").innerHTML = items.map((it,i)=>{
-    const url = BASE + "#" + it.code;
-    const msg = `🎄 Hola ${it.n}! Ya se hizo el sorteo del Intercambio de Navidad. Abre tu link (es solo para ti, no lo compartas): ${url}`;
-    return `<li><span class="n">${esc(it.n)} ${it.sent?'<span class="done">· enviado</span>':''}</span>
+    const msg = message(it);
+    const sub = [it.h && `se manda a ${esc(it.h)}`, it.sent && "enviado ✓"].filter(Boolean).join(" · ");
+    return `<li><span class="n">${esc(it.n)}${sub ? `<span class="sm">${sub}</span>` : ""}</span>
       <a class="btn wa" data-i="${i}" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>
       <button class="ghost" data-c="${i}" data-msg="${esc(msg)}">Copiar</button></li>`;
   }).join("");
@@ -201,13 +235,23 @@ function route(){
     $("org").classList.add("hidden"); $("reveal").classList.remove("hidden");
     try {
       const d = unpack(h);
-      $("hi").textContent = "Hola, " + d.g;
       $("who").textContent = d.r;
+      if (d.h) {
+        $("hi").textContent = "Hola, " + d.h;
+        $("sub").textContent = "";
+        $("guide").innerHTML = `Este es el sobre de <b>${esc(d.g)}</b>.<br>1. Siéntate con ${esc(d.g)}.<br>2. Toca <b>Abrir el sobre</b>.<br>3. Cuéntale a quién le tocó y ayúdala a comprar el regalo.`;
+        $("guide").classList.remove("hidden");
+        $("lead").textContent = `A ${d.g} le tocó regalarle a`;
+        $("secret").textContent = "Que quede entre ustedes dos 🤫";
+        $("open").textContent = `Abrir el sobre de ${d.g}`;
+      } else {
+        $("hi").textContent = "Hola, " + d.g;
+      }
       $("meta").innerHTML = d.f ? `<span>📅 ${esc(d.f)}</span>` : "";
       const lines = (d.w || "").split("\n").map(s=>s.trim()).filter(Boolean);
       $("ideas").innerHTML = lines.length
         ? `<h3>Ideas de ${esc(d.r)}</h3><ul>${lines.map(l=>`<li>${linkify(l)}</li>`).join("")}</ul>`
-        : `<p class="free">No dejó ideas: el regalo queda a tu criterio 🎁</p>`;
+        : `<p class="free">No dejó ideas: el regalo queda a criterio 🎁</p>`;
     } catch(e) { $("bad").textContent = "Este link no es válido. Pide que te lo reenvíen."; $("open").classList.add("hidden"); }
   } else {
     $("reveal").classList.add("hidden"); $("org").classList.remove("hidden");
