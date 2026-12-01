@@ -58,6 +58,11 @@ button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8p
 .ideas a{color:#fff;text-decoration:underline;text-underline-offset:3px}
 .ideas .free{margin:0;color:#cfe3d9}
 .rv .go{max-width:320px;font-size:18px;min-height:56px}
+.mine{text-align:left;background:#fff;color:#10231c;border-radius:14px;padding:16px;margin:26px 0 0}
+.mine h3{margin:0 0 4px;font:400 24px/1.1 "DM Serif Display",serif}
+.mine .sm{color:#4d5e57;font-size:15px;margin:4px 0 10px}
+.mine textarea{background:#fff;color:#10231c;border-color:#cfd8d3;min-height:120px}
+.mine .go{max-width:none;margin-top:12px}
 @media(prefers-reduced-motion:reduce){.flap{transition:none}}
 </style>
 </head>
@@ -130,6 +135,13 @@ Bertha: Álvaro</textarea>
       <div class="meta" id="meta"></div>
       <div class="ideas" id="ideas"></div>
       <p id="secret">Guárdalo en secreto 🤫</p>
+      <div class="mine">
+        <h3 id="mineTitle">Tus ideas de regalo</h3>
+        <p class="sm" id="mineHint">Escribe qué te gustaría recibir (con links si tienes). Le aparecerá a quien te regala, sin que sepas quién es.</p>
+        <textarea id="mine" maxlength="1200" placeholder="Ej: Perfume X&#10;https://link-de-la-tienda.com/..."></textarea>
+        <button class="go" id="save">Guardar mis ideas</button>
+        <p class="sm" id="saved" role="status"></p>
+      </div>
     </div>
     <button class="go" id="open">Abrir el sobre</button>
     <p class="hint" id="bad" style="color:#ffd3da"></p>
@@ -151,6 +163,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const norm = s => s.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 function linkify(t){ let out = "", last = 0; for (const m of t.matchAll(/https?:\/\/[^\s]+/g)) { const u = m[0]; out += esc(t.slice(last, m.index)) + `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.length > 46 ? u.slice(0,43) + "…" : u)}</a>`; last = m.index + u.length; } return out + esc(t.slice(last)); }
 const store = { get(){ try { return JSON.parse(localStorage.getItem("sorteo-nav") || "null"); } catch(e){ return null; } }, set(v){ try { v ? localStorage.setItem("sorteo-nav", JSON.stringify(v)) : localStorage.removeItem("sorteo-nav"); } catch(e){} } };
+const SB_URL = "https://myxntrjpdhfyovtfvtag.supabase.co";
+const SB_KEY = "sb_publishable_BwvGmaeLkFPI_wnQbLzmOQ_pJrqnV2n";
+const rpc = (fn, body) => fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:"POST", headers:{apikey:SB_KEY, "Content-Type":"application/json"}, body:JSON.stringify(body)})
+  .then(r => r.ok ? r.json() : Promise.reject(r.status));
+const toLines = t => String(t || "").split("\n").map(s=>s.trim()).filter(Boolean);
 const wish = new Map();
 const getNames = () => $("names").value.split("\n").map(s=>s.trim()).filter(Boolean);
 
@@ -248,10 +265,29 @@ function route(){
         $("hi").textContent = "Hola, " + d.g;
       }
       $("meta").innerHTML = d.f ? `<span>📅 ${esc(d.f)}</span>` : "";
-      const lines = (d.w || "").split("\n").map(s=>s.trim()).filter(Boolean);
-      $("ideas").innerHTML = lines.length
-        ? `<h3>Ideas de ${esc(d.r)}</h3><ul>${lines.map(l=>`<li>${linkify(l)}</li>`).join("")}</ul>`
-        : `<p class="free">No dejó ideas: el regalo queda a criterio 🎁</p>`;
+      const fixed = (d.w || "").split("\n").map(s=>s.trim()).filter(Boolean);
+      const paint = extra => {
+        const lines = [...fixed, ...extra.filter(l => !fixed.includes(l))];
+        $("ideas").innerHTML = lines.length
+          ? `<h3>Ideas de ${esc(d.r)}</h3><ul>${lines.map(l=>`<li>${linkify(l)}</li>`).join("")}</ul>`
+          : `<p class="free">${esc(d.r)} aún no dejó ideas. Vuelve a abrir este link más adelante; si no deja ninguna, el regalo queda a criterio 🎁</p>`;
+      };
+      paint([]);
+      rpc("intercambio_get_ideas", {p_name: d.r}).then(t => paint(toLines(t))).catch(()=>{});
+      // Ideas propias (o de la persona a la que se ayuda)
+      if (d.h) {
+        $("mineTitle").textContent = `Ideas de regalo de ${d.g}`;
+        $("mineHint").textContent = `Escribe aquí lo que a ${d.g} le gustaría recibir (con links si tienes). Le aparecerá a quien le regala.`;
+        $("save").textContent = `Guardar ideas de ${d.g}`;
+      }
+      rpc("intercambio_get_ideas", {p_name: d.g}).then(t => { if (t && !$("mine").value) $("mine").value = t; }).catch(()=>{});
+      $("save").addEventListener("click", () => {
+        const b = $("save"); b.disabled = true; $("saved").textContent = "Guardando…";
+        rpc("intercambio_set_ideas", {p_name: d.g, p_code: h, p_ideas: $("mine").value.trim()})
+          .then(() => { $("saved").textContent = "✅ Guardado. Puedes cambiarlo cuando quieras desde este mismo link."; })
+          .catch(() => { $("saved").textContent = "No se pudo guardar. Revisa tu internet e inténtalo otra vez."; })
+          .finally(() => { b.disabled = false; });
+      });
     } catch(e) { $("bad").textContent = "Este link no es válido. Pide que te lo reenvíen."; $("open").classList.add("hidden"); }
   } else {
     $("reveal").classList.add("hidden"); $("org").classList.remove("hidden");
