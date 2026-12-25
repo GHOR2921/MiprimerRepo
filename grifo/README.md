@@ -1,6 +1,6 @@
 # Grifo 95
 
-Web app personal de precios de combustible (Gasohol y Gasolina Premium/Regular, Diésel B5 S-50 y GNV): grifo más barato cerca, comparación de precios por marca y mapa de estaciones.
+Web app personal de precios de combustible (Gasohol y Gasolina Premium/Regular, Diésel B5 S-50, GLP y GNV): grifo más barato cerca, comparación de precios por marca y mapa de estaciones.
 
 - Precio: Facilito (Osinergmin) en vivo, contrastado con SCOP/PRICE (registro oficial, se sincroniza cada 3 h).
 - Semáforo: robos denunciados SIDPOL (PNP, datos abiertos), últimos 12 meses publicados, por distrito.
@@ -28,4 +28,4 @@ Gestión:
 Descuento Repsol + LATAM Pass (S/ 3.00/gal) y millas: solo Repsol propia.
 
 ## Productos
-Selector arriba (afecta las 3 pestañas). Precio = el que muestra Facilito para ese producto en la estación; SCOP (`evpc_precios`, todos los productos) se usa para contrastar y dar la fecha del reporte. Si Facilito no lista el producto en una estación, la estación no aparece para ese producto (SCOP suele conservar productos que la estación ya dejó de vender). El descuento Repsol + LATAM Pass se aplica a líquidos, no al GNV. El GLP no está en el mapa de Facilito.
+Selector arriba (afecta las 3 pestañas). Precio = el que muestra Facilito para ese producto en la estación; SCOP (`evpc_precios`, todos los productos) se usa para contrastar y dar la fecha del reporte. Si Facilito no lista el producto en una estación, la estación no aparece para ese producto (SCOP suele conservar productos que la estación ya dejó de vender). El descuento Repsol + LATAM Pass se aplica a líquidos, no al GNV. El GLP vehicular no está en el mapa abierto de Facilito (su buscador exige captcha): se toma el último precio registrado en SCOP (`GLP - G`, código 49), marcado como «no verificado en Facilito»; solo salen los gasocentros con coordenadas conocidas (~96 % en Lima).

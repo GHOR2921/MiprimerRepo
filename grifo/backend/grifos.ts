@@ -21,7 +21,7 @@ const COD: Record<string, string> = { "GASOHOL REGULAR": "126", "GASOHOL PREMIUM
 const CONSULTAS: [string, string][] = [["LIQ", "127"], ["LIQ", "125"], ["LIQ", "40"], ["GNV", "131"]];
 
 // Versión de la app web: si la app que llama trae otra, se recarga sola (evita versiones viejas guardadas en el teléfono)
-const APP_VERSION = "20261225b";
+const APP_VERSION = "20261225c";
 // Formato antiguo (apps sin ?v=2, solo Gasohol Premium): se mantiene para que una versión guardada no quede vacía
 function legado(g: any) {
   const f = g.fac?.["127"]; if (f == null) return null;

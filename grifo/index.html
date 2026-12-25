@@ -215,7 +215,7 @@ button:focus-visible,.go:focus-visible{outline:3px solid var(--acc);outline-offs
 <script>
 {
 const API = "https://myxntrjpdhfyovtfvtag.supabase.co/functions/v1/grifos";
-const APP_VERSION = "20261225b";   // debe coincidir con el servidor; si el servidor trae otra, la app se recarga sola
+const APP_VERSION = "20261225c";   // debe coincidir con el servidor; si el servidor trae otra, la app se recarga sola
 const BASE_KM = 40, REFRESCO_BASE_H = 24, LEJOS_KM = 25;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -240,8 +240,11 @@ const PROD = {
   "124": {n: "Gasolina Regular", u: "gal", desc: true, nota: "sin etanol"},
   "40":  {n: "Diésel B5 S-50", u: "gal", desc: true},
   "131": {n: "GNV", u: "m³", desc: false, nota: "gas natural vehicular"},
+  "49":  {n: "GLP vehicular", u: "gal", desc: false, nota: "precio SCOP, sin confirmar en Facilito", scop: true},
 };
-const ORDEN = ["127", "125", "126", "124", "40", "131"];   // orden en el selector
+// Precio de un producto en una estación: Facilito; para GLP (que Facilito no publica en su mapa) el último precio registrado en SCOP.
+const precioDe = (g, k) => PROD[k]?.scop ? (g.scop?.[k] && g.scop[k].a !== false && g.scop[k].s > 0 ? +g.scop[k].s : null) : (g.fac?.[k] ?? null);
+const ORDEN = ["127", "125", "126", "124", "40", "49", "131"];   // orden en el selector
 if (!PROD[ui.prod = store.get("prod", "127")]) ui.prod = "127";
 const P = () => PROD[ui.prod];
 let base = store.get("base", null);        // {v:2, centro:{lat,lon}, t, copia, grifos:[...]} — cada estación con fac{prod:precio} y scop{prod:{s,d,a}}
@@ -300,13 +303,14 @@ function todos() {
   if (!base) return [];
   const k = ui.prod + "|" + ver;
   if (memo.k === k) return memo.l;
-  const pk = ui.prod, desc = P().desc;
+  const pk = ui.prod, desc = P().desc, soloScop = !!P().scop;
   const l = [];
   for (const g of base.grifos) {
-    const f = g.fac?.[pk]; if (f == null) continue;
+    const f = precioDe(g, pk); if (f == null) continue;
     const s = g.scop?.[pk], sp = s && s.a !== false && s.s > 0 ? +s.s : null;
-    l.push({...g, precio: f, precio_scop: sp, no_coincide: sp != null && Math.abs(f - sp) >= 0.01, fecha_reporte: s?.d || null,
-            fuente: "Facilito", aplica_descuento: desc && g.marca === "Repsol" && g.gestion === "propia"});
+    l.push({...g, precio: f, precio_scop: sp, no_coincide: !soloScop && sp != null && Math.abs(f - sp) >= 0.01, fecha_reporte: s?.d || null,
+            fuente: soloScop ? "SCOP/PRICE" : "Facilito", en_vivo: soloScop ? false : g.en_vivo,
+            aplica_descuento: desc && g.marca === "Repsol" && g.gestion === "propia"});
   }
   memo = {k, l}; return l;
 }
@@ -390,7 +394,7 @@ function renderCerca() {
       <span class="n">${i + 1}</span>
       <span class="t">${g.codigo === w.codigo ? "★ " : ""}${esc(nombre(g))}</span>
       <span class="p">${g.rep ? `<span class="strike">${S(g.precio)}</span>` : ""}${S(g.ef)}</span>
-      <span class="s">${g.marca === "Repsol" ? (g.gestion === "propia" ? "Propia −" + S(cfg.desc) + " · " : "Afiliada · ") : ""}${listas ? (g.est ? "≈" : "") + minTxt(g.min) + " · " : ""}${km(g.km)} · <span class="dot ${esc(g.semaforo)}"></span>${esc(title(g.distrito || ""))} · <span style="white-space:nowrap">total ${listas ? S(g.total) : "…"}</span> · ${esc(fecha(g.fecha_reporte))} ${esc(g.en_vivo ? "en vivo" : "copia")} ${flags(g)} · <a href="${maps(g)}" target="_blank" rel="noopener">Cómo llegar</a></span>
+      <span class="s">${g.marca === "Repsol" ? (g.gestion === "propia" ? "Propia −" + S(cfg.desc) + " · " : "Afiliada · ") : ""}${listas ? (g.est ? "≈" : "") + minTxt(g.min) + " · " : ""}${km(g.km)} · <span class="dot ${esc(g.semaforo)}"></span>${esc(title(g.distrito || ""))} · <span style="white-space:nowrap">total ${listas ? S(g.total) : "…"}</span> · ${esc(fecha(g.fecha_reporte))} ${esc(g.fuente === "SCOP/PRICE" ? "SCOP" : g.en_vivo ? "en vivo" : "copia")} ${flags(g)} · <a href="${maps(g)}" target="_blank" rel="noopener">Cómo llegar</a></span>
     </li>`).join("");
   const desc = cfg.usaDesc && cfg.desc > 0 ? `con −${S(cfg.desc)} en Repsol propia` : "sin descuentos";
   $("#out").innerHTML = `
@@ -573,12 +577,12 @@ function abrirProductos() {
   const h = $("#hoja");
   const cerca = base ? base.grifos.filter(g => g.km <= cfg.radio) : [];
   const items = ORDEN.map(k => [k, PROD[k]]).map(([k, p]) => {
-    const pr = cerca.map(g => g.fac?.[k]).filter(x => x != null);
+    const pr = cerca.map(g => precioDe(g, k)).filter(x => x != null);
     const det = pr.length ? `${pr.length} est. en ${cfg.radio} km · desde ${S(Math.min(...pr))}/${p.u}` : (base ? `sin estaciones en ${cfg.radio} km` : "");
     return `<button class="pr" type="button" data-p="${k}" aria-pressed="${k === ui.prod}"><span>${esc(p.n)}${p.nota ? ` <small>(${esc(p.nota)})</small>` : ""}</span><small>${esc(det)}</small></button>`;
   }).join("");
   h.innerHTML = `<div class="pn" role="dialog" aria-modal="true" aria-label="Elegir producto"><h3>Producto</h3><div class="ls">${items}</div>
-    <p class="note">Precios de Facilito (Osinergmin) contrastados con SCOP. El GLP no está disponible en el mapa de Facilito.</p>
+    <p class="note">Precios de Facilito (Osinergmin) contrastados con SCOP. El GLP vehicular no está en el mapa abierto de Facilito: se usa el último precio que cada grifo registró en SCOP, con su fecha.</p>
     <div class="ac"><span></span><button type="button" data-a="cerrar">Cerrar</button></div></div>`;
   h.hidden = false;
   h.onclick = e => {
