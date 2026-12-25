@@ -20,6 +20,17 @@ const COD: Record<string, string> = { "GASOHOL REGULAR": "126", "GASOHOL PREMIUM
 // Cada consulta trae las estaciones de ese grupo de producto, con TODOS sus precios
 const CONSULTAS: [string, string][] = [["LIQ", "127"], ["LIQ", "125"], ["LIQ", "40"], ["GNV", "131"]];
 
+// Versión de la app web: si la app que llama trae otra, se recarga sola (evita versiones viejas guardadas en el teléfono)
+const APP_VERSION = "20261225b";
+// Formato antiguo (apps sin ?v=2, solo Gasohol Premium): se mantiene para que una versión guardada no quede vacía
+function legado(g: any) {
+  const f = g.fac?.["127"]; if (f == null) return null;
+  const s = g.scop?.["127"]; const sp = s && s.a !== false ? Number(s.s) : null;
+  const { fac, scop, ...resto } = g;
+  return { ...resto, precio: f, fuente: "Facilito", precio_facilito: f, precio_scop: sp, no_coincide: sp != null && Math.abs(f - sp) >= 0.01,
+    fecha_reporte: s?.d || null, aplica_descuento: g.marca === "Repsol" && g.gestion === "propia", producto_activo: true };
+}
+
 type P = { codigo: string; nombre: string; direccion: string; lat: number; lon: number; precios: Record<string, number> };
 
 async function facilito(laLo: number, laHi: number, loLo: number, loHi: number): Promise<P[]> {
@@ -50,14 +61,16 @@ Deno.serve(async (req) => {
   if (!isFinite(lat) || !isFinite(lon) || lat < -18.6 || lat > 0.5 || lon < -81.6 || lon > -68) return json({ error: "Ubicación fuera de Perú o inválida" }, 400);
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const modo = u.searchParams.get("modo");
+  const v2 = u.searchParams.get("v") === "2";
 
   // Carga base (primera vez): todas las estaciones a <= 40 km desde la copia de Facilito + SCOP, sin consulta en vivo
   if (modo === "base") {
     const { data, error } = await db.rpc("base_area2", { plat: lat, plon: lon, pkm: 40 });
     if (error) return json({ error: "No pude cargar la base", detail: error.message }, 500);
-    const grifos = (data || []) as any[];
+    let grifos = (data || []) as any[];
+    if (!v2) grifos = grifos.map(legado).filter(Boolean);
     const vistos = grifos.map(g => g.visto).filter(Boolean).sort();
-    return json({ base: true, v: 2, radio_base_km: 40, consulta: { lat, lon, hora: new Date().toISOString() },
+    return json({ base: true, v: 2, app: APP_VERSION, radio_base_km: 40, consulta: { lat, lon, hora: new Date().toISOString() },
       fuentes: { facilito: "copia", copia_desde: vistos[0] || null, copia_hasta: vistos.at(-1) || null }, grifos });
   }
 
@@ -113,7 +126,7 @@ Deno.serve(async (req) => {
   const { data: enr, error } = await db.rpc("enriquecer3", { pts: pts.map(p => ({ codigo: p.codigo, lat: p.lat, lon: p.lon, nombre: p.nombre })) });
   if (error) return json({ error: "Error al cruzar datos", detail: error.message }, 500);
   const byCode = new Map((enr || []).map((e: any) => [e.codigo, e]));
-  const grifos = pts.map((p: any) => {
+  let grifos: any[] = pts.map((p: any) => {
     const e: any = byCode.get(p.codigo) || {};
     return {
       codigo: p.codigo, marca: e.marca || null, gestion: e.gestion || "sin_clasificar", fuente_marca: e.fuente_marca || null,
@@ -124,6 +137,7 @@ Deno.serve(async (req) => {
       fac: p.precios, scop: e.scop || {}, semaforo: e.nivel || "sin_dato",
     };
   });
-  return json({ v: 2, consulta: { lat, lon, radio_km: r, hora: now },
+  if (!v2) grifos = grifos.map(legado).filter(Boolean);
+  return json({ v: 2, app: APP_VERSION, consulta: { lat, lon, radio_km: r, hora: now },
     fuentes: { facilito: facilitoOk ? "ok" : "sin respuesta: " + facilitoError }, grifos });
 });

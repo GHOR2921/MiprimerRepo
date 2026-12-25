@@ -215,6 +215,7 @@ button:focus-visible,.go:focus-visible{outline:3px solid var(--acc);outline-offs
 <script>
 {
 const API = "https://myxntrjpdhfyovtfvtag.supabase.co/functions/v1/grifos";
+const APP_VERSION = "20261225b";   // debe coincidir con el servidor; si el servidor trae otra, la app se recarga sola
 const BASE_KM = 40, REFRESCO_BASE_H = 24, LEJOS_KM = 25;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -649,10 +650,14 @@ function fail(t, m) {
   if (ui.tab === "comp") $("#comp").innerHTML = h; else if (ui.tab === "mapa") $("#mInfo").textContent = t + ": " + m; else $("#out").innerHTML = h;
 }
 async function pedir(params) {
-  const q = new URLSearchParams({lat: lastPos.lat.toFixed(6), lon: lastPos.lon.toFixed(6), ...params});
+  const q = new URLSearchParams({lat: lastPos.lat.toFixed(6), lon: lastPos.lon.toFixed(6), v: "2", ...params});
   const res = await fetch(API + "?" + q, {cache: "no-store"});
   const d = await res.json().catch(() => ({}));
   if (!res.ok) throw {t: "No pude consultar", m: d.error || ("Error " + res.status)};
+  if (d.app && d.app !== APP_VERSION) {   // hay una versión nueva publicada: recargar una sola vez, saltando la copia guardada
+    let ya = null; try { ya = sessionStorage.getItem("g95.recarga"); } catch {}
+    if (ya !== d.app) { try { sessionStorage.setItem("g95.recarga", d.app); } catch {} location.replace(location.pathname + "?v=" + d.app); throw {t: "Actualizando la app…", m: "Hay una versión nueva."}; }
+  }
   return d;
 }
 const recalcKm = () => { if (lastPos && base) for (const g of base.grifos) g.km = Math.round(hav(lastPos.lat, lastPos.lon, g.lat, g.lon) * 100) / 100; ver++; };
